@@ -5,6 +5,7 @@ package mapademo;
  * Click nbfs://nbhost/SystemFileSystem/Templates/javafx/FXMLController.java to edit this template
  */
 
+import java.io.IOException;
 import java.net.URL;
 import java.util.ResourceBundle;
 import javafx.event.ActionEvent;
@@ -20,7 +21,13 @@ import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.beans.binding.Bindings;
 import javafx.beans.binding.BooleanBinding;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.image.ImageView;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 
 /**
  * FXML Controller class
@@ -47,6 +54,9 @@ public class RegistroController implements Initializable {
     private Label lblErrorFn;
     @FXML
     private Button btnRegistrar;
+    @FXML 
+    private ImageView imgPerfil;
+
     /**
      * Initializes the controller class.
      */
@@ -205,4 +215,29 @@ public class RegistroController implements Initializable {
         }
     
     }
-}
+    @FXML
+    private void btnAbrirSelector(ActionEvent event) {
+        try {
+            // 1. Abrimos la ventana de los avatares
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("SelectorAvatar.fxml"));
+            Parent root = loader.load();
+            
+            Stage stage = new Stage();
+            stage.setScene(new Scene(root));
+            stage.setTitle("Elige tu avatar");
+            
+            // 2. Bloqueamos la ventana de atrás hasta que elija uno
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.showAndWait(); 
+            
+            // 3. ¡ESTO ES LO IMPORTANTE! 
+            // Cuando se cierra la ventana, miramos qué hay en DatosCompartidos
+            if (DatosCompartidos.avatarElegido != null) {
+                imgPerfil.setImage(DatosCompartidos.avatarElegido);
+            }
+            
+        } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
