@@ -14,6 +14,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import app.SceneManager;
+import upv.ipc.sportlib.SportActivityApp;
 
 /**
  * FXML Controller class
@@ -34,13 +35,16 @@ public class LoginController implements Initializable {
     private Label errorLabel;
     @FXML
     private Hyperlink registerLink;
+    private SportActivityApp app;
 
     /**
      * Initializes the controller class.
      */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // TODO
+        app = SportActivityApp.getInstance();
+        errorLabel.setText("");
+        
     }    
     
     @FXML
@@ -53,7 +57,13 @@ public class LoginController implements Initializable {
             return;
         }
 
-        errorLabel.setText("Login correcto");
+         boolean loginCorrecto = app.login(nickname, password);
+
+        if (loginCorrecto) {
+             SceneManager.loadScene("/mapademo/FXMLDocument.fxml");
+        } else {
+            errorLabel.setText("Nickname o contraseña incorrectos");
+        }
     }
 
     @FXML
