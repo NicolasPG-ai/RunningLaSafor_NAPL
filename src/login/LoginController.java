@@ -15,6 +15,7 @@ import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
 import app.SceneManager;
 import upv.ipc.sportlib.SportActivityApp;
+import javafx.beans.binding.BooleanBinding;
 
 /**
  * FXML Controller class
@@ -45,6 +46,19 @@ public class LoginController implements Initializable {
         app = SportActivityApp.getInstance();
         errorLabel.setText("");
         
+        BooleanBinding camposVacios = nicknameField.textProperty().isEmpty()
+            .or(passwordField.textProperty().isEmpty());
+
+        loginButton.disableProperty().bind(camposVacios);
+        
+        nicknameField.textProperty().addListener((obs, oldValue, newValue) -> {
+            errorLabel.setText("");
+        });
+
+        passwordField.textProperty().addListener((obs, oldValue, newValue) -> {
+            errorLabel.setText("");
+        });
+        
     }    
     
     @FXML
@@ -53,18 +67,29 @@ public class LoginController implements Initializable {
         String password = passwordField.getText().trim();
 
         if (nickname.isEmpty() || password.isEmpty()) {
-            errorLabel.setText("Debes rellenar todos los campos");
+            mostrarError("Debes rellenar todos los campos");
             return;
         }
 
          boolean loginCorrecto = app.login(nickname, password);
 
         if (loginCorrecto) {
+             nicknameField.clear();
+            passwordField.clear();
+            errorLabel.setText("");
              SceneManager.loadScene("/mapademo/FXMLDocument.fxml");
         } else {
-            errorLabel.setText("Nickname o contraseña incorrectos");
+            passwordField.clear();
+            mostrarError("Nickname o contraseña incorrectos");
+            passwordField.requestFocus();
         }
     }
+    
+    private void mostrarError(String mensaje) {
+        errorLabel.setStyle("-fx-text-fill: #D32F2F; -fx-font-size: 12px;");
+        errorLabel.setText(mensaje);
+    }
+
 
     @FXML
     private void handleForgotPassword() {
