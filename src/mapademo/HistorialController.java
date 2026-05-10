@@ -1,0 +1,105 @@
+package mapademo;
+
+import java.net.URL;
+import java.time.Duration;
+import java.util.List;
+import java.util.ResourceBundle;
+import javafx.beans.property.SimpleIntegerProperty;
+import javafx.beans.property.SimpleStringProperty;
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.fxml.Initializable;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import upv.ipc.sportlib.Session;
+import upv.ipc.sportlib.SportActivityApp;
+import upv.ipc.sportlib.User;
+
+
+public class HistorialController implements Initializable {
+
+    @FXML
+    private TableView<Session> tablaSesiones;
+
+    @FXML
+    private TableColumn<Session, String> colInicio;
+
+    @FXML
+    private TableColumn<Session, String> colFin;
+
+    @FXML
+    private TableColumn<Session, String> colDuracion;
+
+    @FXML
+    private TableColumn<Session, Integer> colImportadas;
+
+    @FXML
+    private TableColumn<Session, Integer> colVistas;
+
+    @FXML
+    private TableColumn<Session, Integer> colAnotaciones;
+
+    @FXML
+    private Label lblTotalSesiones;
+
+    @FXML
+    private Label lblTotalImportadas;
+
+    @FXML
+    private Label lblTotalVistas;
+
+    @FXML
+    private Label lblTotalAnotaciones;
+
+    @FXML
+    private Label lblTiempoTotal;
+
+    @Override
+    public void initialize(URL url, ResourceBundle rb) {
+
+        SportActivityApp app = SportActivityApp.getInstance();
+        User u = app.getCurrentUser();
+
+        if (u == null) {
+            System.out.println(" No hay usuario logueado.");
+            return;
+        }
+
+        List<Session> sesiones = u.getSessions();
+        ObservableList<Session> datos = FXCollections.observableArrayList(sesiones);
+        tablaSesiones.setItems(datos);
+
+        // Configurar columnas
+        colInicio.setCellValueFactory(c ->
+                new SimpleStringProperty(c.getValue().getStartTime().toString()));
+
+        colFin.setCellValueFactory(c ->
+                new SimpleStringProperty(c.getValue().getEndTime().toString()));
+
+        colDuracion.setCellValueFactory(c ->
+                new SimpleStringProperty(c.getValue().getDuration().toString()));
+
+        colImportadas.setCellValueFactory(c ->
+                new SimpleIntegerProperty(c.getValue().getImportedActivities()).asObject());
+
+        colVistas.setCellValueFactory(c ->
+                new SimpleIntegerProperty(c.getValue().getViewedActivities()).asObject());
+
+        colAnotaciones.setCellValueFactory(c ->
+                new SimpleIntegerProperty(c.getValue().getAnnotationsCreated()).asObject());
+
+        // Totales
+        lblTotalSesiones.setText("" + sesiones.size());
+        lblTotalImportadas.setText("" + sesiones.stream().mapToInt(Session::getImportedActivities).sum());
+        lblTotalVistas.setText("" + sesiones.stream().mapToInt(Session::getViewedActivities).sum());
+        lblTotalAnotaciones.setText("" + sesiones.stream().mapToInt(Session::getAnnotationsCreated).sum());
+
+        Duration total = sesiones.stream()
+                .map(Session::getDuration)
+                .reduce(Duration.ZERO, Duration::plus);
+
+        lblTiempoTotal.setText(total.toString());
+    }
+}
