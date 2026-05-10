@@ -16,6 +16,13 @@ import javafx.scene.control.TextField;
 import app.SceneManager;
 import upv.ipc.sportlib.SportActivityApp;
 import javafx.beans.binding.BooleanBinding;
+import java.io.IOException;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import javafx.stage.Stage;
+import javafx.stage.Modality;
+import javafx.event.ActionEvent;
 
 /**
  * FXML Controller class
@@ -71,7 +78,7 @@ public class LoginController implements Initializable {
             return;
         }
 
-         boolean loginCorrecto = app.login(nickname, password);
+        boolean loginCorrecto = app.login(nickname, password);
 
         if (loginCorrecto) {
              nicknameField.clear();
@@ -92,14 +99,27 @@ public class LoginController implements Initializable {
 
 
     @FXML
-    private void handleForgotPassword() {
+    private void handleForgotPassword(ActionEvent event) {
+        try {
+            FXMLLoader loader = new FXMLLoader(
+                getClass().getResource("/view/ForgotPassword.fxml"));
 
+            Parent root = loader.load();
+
+            Stage stage = new Stage();
+            stage.setTitle("Recuperar contraseña");
+            stage.setScene(new Scene(root));
+            stage.setResizable(false);
+            stage.initModality(Modality.APPLICATION_MODAL);
+            stage.showAndWait();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
     }
 
     @FXML
     private void handleRegister() {
         SceneManager.loadScene("/mapademo/Registro.fxml");
-    }
-    
-    
+    } 
 }

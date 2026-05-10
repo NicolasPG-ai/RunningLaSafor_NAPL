@@ -66,6 +66,9 @@ import javafx.scene.text.Text;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.util.Duration;
+import javafx.scene.control.Label;
+import upv.ipc.sportlib.SportActivityApp;
+import upv.ipc.sportlib.User;
 
 /**
  * Controlador principal de la aplicación de mapa con POIs.
@@ -119,6 +122,12 @@ public class FXMLDocumentController implements Initializable {
      * {@code true} → el próximo clic izquierdo sobre el mapa abre el diálogo.
      */
     private boolean insertionMode = false;
+    
+    @FXML
+    //Etiqueta Bienvenido
+    private Label welcomeLabel;
+
+    private SportActivityApp app;
 
     // =========================================================
     //  ELEMENTOS FXML  (inyectados automáticamente por el cargador)
@@ -445,6 +454,16 @@ public class FXMLDocumentController implements Initializable {
         // ── Carga del mapa inicial ─────────────────────────────────────
         // El fichero se busca relativo al directorio de trabajo del proyecto.
         buildMap(new File("maps/upv.jpg"));
+        
+        app = SportActivityApp.getInstance();
+
+        User user = app.getCurrentUser();
+
+        if (user != null) {
+            welcomeLabel.setText("Bienvenido, " + user.getNickName());
+        } else {
+            welcomeLabel.setText("Bienvenido");
+        }
     }
 
     // =========================================================
