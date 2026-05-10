@@ -30,11 +30,12 @@ public class MapaDemoApp extends Application {
         System.out.println("✅ Accediendo a la base de datos...");
         System.out.println("✅ Se han encontrado " + totalMapas + " mapas predefinidos.");
         
-        Parent root = FXMLLoader.load(getClass().getResource("FXMLDocument.fxml"));
+        Parent root = FXMLLoader.load(getClass().getResource("Registro.fxml"));
         stage.getIcons().add(new Image(getClass().getResourceAsStream("/resources/logo.png")));
         Scene scene = new Scene(root);
-        stage.setTitle("Demo mapas - IPC");
+        stage.setTitle("Running la Safor - Registro de Usuario");
         stage.setScene(scene);
+        stage.setResizable(false);
         stage.show();
     }
 
