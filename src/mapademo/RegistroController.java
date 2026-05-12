@@ -200,24 +200,36 @@ public class RegistroController implements Initializable {
         if (!hayError) {
             try {
                 SportActivityApp app = SportActivityApp.getInstance();
-                // (String)null es el avatar por defecto
-                boolean exito = app.registerUser(nick, email, pass, fecha, (String)null);
-            
-                if (exito) {
-                    lblErrorFn.setStyle("-fx-text-fill: green;");
-                    lblErrorFn.setText("Usuario registrado correctamente");
-                    
-                    Stage stage = (Stage) btnRegistrar.getScene().getWindow();
-                    Parent root = FXMLLoader.load(getClass().getResource("FXMLDocument.fxml"));
-                    stage.setScene(new Scene(root));
-                    stage.setTitle("Running la Safor - Mapa");
-                    stage.show();
-                    
+
+                // 1. Intentar el registro
+                // Nota: Si usas un selector de avatar, deberías pasar la ruta (String) en lugar de null [cite: 185]
+                boolean exitoRegistro = app.registerUser(nick, email, pass, fecha, (String)null);
+
+                if (exitoRegistro) {
+                    // 2. Iniciar sesión inmediatamente para activar el "CurrentUser" 
+                    boolean loginOk = app.login(nick, pass);
+
+                    if (loginOk) {
+                        lblErrorFn.setStyle("-fx-text-fill: green;");
+                        lblErrorFn.setText("¡Registro e inicio de sesión con éxito!");
+
+                        // 3. Cambiar a la pantalla principal
+                        Stage stage = (Stage) btnRegistrar.getScene().getWindow();
+                        Parent root = FXMLLoader.load(getClass().getResource("FXMLDocument.fxml"));
+                        stage.setScene(new Scene(root));
+                        stage.setTitle("Running la Safor - Mi Perfil");
+                        stage.show();
+                    } else {
+                        lblErrorFn.setText("Error al iniciar sesión tras el registro.");
+                    }
                 } else {
-                    lblErrorNick.setText("Este nickname ya existe en el sistema.");
+                    // El nickname es el identificador único y no puede repetirse [cite: 46, 183]
+                    lblErrorNick.setText("Este nickname ya está en uso. Elige otro.");
                 }
             } catch (Exception e) {
-                lblErrorFn.setText("Error crítico de base de datos.");
+                lblErrorFn.setText("Error crítico de base de datos o de carga de vista.");
+                e.printStackTrace();
+                e.printStackTrace();
             }
         }
     
