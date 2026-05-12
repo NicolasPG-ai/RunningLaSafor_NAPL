@@ -28,6 +28,7 @@ import javafx.scene.control.Button;
 import javafx.scene.image.ImageView;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
+import app.SceneManager;
 
 /**
  * FXML Controller class
@@ -212,7 +213,7 @@ public class RegistroController implements Initializable {
                     if (loginOk) {
                         lblErrorFn.setStyle("-fx-text-fill: green;");
                         lblErrorFn.setText("¡Registro e inicio de sesión con éxito!");
-                        App.setRoot("FXMLDocument");
+                        SceneManager.loadScene("/mapademo/FXMLDocument.fxml");
                         // 3. Cambiar a la pantalla principal
                        // Stage stage = (Stage) btnRegistrar.getScene().getWindow();
                       //  Parent root = FXMLLoader.load(getClass().getResource("FXMLDocument.fxml"));
