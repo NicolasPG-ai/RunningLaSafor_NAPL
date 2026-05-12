@@ -212,13 +212,13 @@ public class RegistroController implements Initializable {
                     if (loginOk) {
                         lblErrorFn.setStyle("-fx-text-fill: green;");
                         lblErrorFn.setText("¡Registro e inicio de sesión con éxito!");
-
+                        App.setRoot("FXMLDocument");
                         // 3. Cambiar a la pantalla principal
-                        Stage stage = (Stage) btnRegistrar.getScene().getWindow();
-                        Parent root = FXMLLoader.load(getClass().getResource("FXMLDocument.fxml"));
-                        stage.setScene(new Scene(root));
-                        stage.setTitle("Running la Safor - Mi Perfil");
-                        stage.show();
+                       // Stage stage = (Stage) btnRegistrar.getScene().getWindow();
+                      //  Parent root = FXMLLoader.load(getClass().getResource("FXMLDocument.fxml"));
+                       // stage.setScene(new Scene(root));
+                     //   stage.setTitle("Running la Safor - Mi Perfil");
+                      //  stage.show();
                     } else {
                         lblErrorFn.setText("Error al iniciar sesión tras el registro.");
                     }
