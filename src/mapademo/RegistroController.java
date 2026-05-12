@@ -206,6 +206,13 @@ public class RegistroController implements Initializable {
                 if (exito) {
                     lblErrorFn.setStyle("-fx-text-fill: green;");
                     lblErrorFn.setText("Usuario registrado correctamente");
+                    
+                    Stage stage = (Stage) btnRegistrar.getScene().getWindow();
+                    Parent root = FXMLLoader.load(getClass().getResource("FXMLDocument.fxml"));
+                    stage.setScene(new Scene(root));
+                    stage.setTitle("Running la Safor - Mapa");
+                    stage.show();
+                    
                 } else {
                     lblErrorNick.setText("Este nickname ya existe en el sistema.");
                 }
