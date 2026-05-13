@@ -29,85 +29,97 @@ public class RegistroController implements Initializable {
     @FXML private VBox panelSeleccionAvatar;
     @FXML private FlowPane flowAvatares;
 
+    private String avatarPathSeleccionado;
+
     @Override
     public void initialize(URL url, ResourceBundle rb) {
         configurarValidacionFoco();
         cargarAvataresDesplegable();
-        
-        // Configuración de cursores (Evita el error de FXML)
+
         btnRegistrar.setCursor(Cursor.HAND);
         btnAbrirAvatar.setCursor(Cursor.HAND);
         linkLogin.setCursor(Cursor.HAND);
 
-        // Binding para habilitar el botón de registro
         BooleanBinding formularioInvalido = Bindings.createBooleanBinding(() -> {
             boolean nickOk = User.checkNickName(txtNickname.getText());
             boolean emailOk = User.checkEmail(txtEmail.getText());
             boolean passOk = User.checkPassword(txtPassword.getText());
-            boolean confirmOk = txtPassword.getText().equals(txtConfirmPassword.getText()) && !txtConfirmPassword.getText().isEmpty();
-            boolean fechaOk = dpFecha.getValue() != null && User.isOlderThan(dpFecha.getValue(), 12);
-            boolean avatarOk = imgPerfil.getImage() != null;
+            boolean confirmOk = txtPassword.getText().equals(txtConfirmPassword.getText())
+                    && !txtConfirmPassword.getText().isEmpty();
+            boolean fechaOk = dpFecha.getValue() != null
+                    && User.isOlderThan(dpFecha.getValue(), 12);
+            boolean avatarOk = avatarPathSeleccionado != null;
 
             return !(nickOk && emailOk && passOk && confirmOk && fechaOk && avatarOk);
-        }, txtNickname.textProperty(), txtEmail.textProperty(), txtPassword.textProperty(), 
+        }, txtNickname.textProperty(), txtEmail.textProperty(), txtPassword.textProperty(),
            txtConfirmPassword.textProperty(), dpFecha.valueProperty(), imgPerfil.imageProperty());
 
         btnRegistrar.disableProperty().bind(formularioInvalido);
     }
 
     private void configurarValidacionFoco() {
-        // Nickname
         txtNickname.focusedProperty().addListener((obs, old, isFocused) -> {
             if (!isFocused && !User.checkNickName(txtNickname.getText())) {
                 lblErrorNick.setText("Nickname no válido (6-15 caracteres).");
-            } else if (isFocused) { lblErrorNick.setText(""); }
+            } else if (isFocused) {
+                lblErrorNick.setText("");
+            }
         });
         txtNickname.textProperty().addListener((o) -> lblErrorNick.setText(""));
 
-        // Email
         txtEmail.focusedProperty().addListener((obs, old, isFocused) -> {
             if (!isFocused && !User.checkEmail(txtEmail.getText())) {
                 lblErrorEmail.setText("Formato de email incorrecto.");
-            } else if (isFocused) { lblErrorEmail.setText(""); }
+            } else if (isFocused) {
+                lblErrorEmail.setText("");
+            }
         });
         txtEmail.textProperty().addListener((o) -> lblErrorEmail.setText(""));
 
-        // Password
         txtPassword.focusedProperty().addListener((obs, old, isFocused) -> {
             if (!isFocused && !User.checkPassword(txtPassword.getText())) {
                 lblErrorPas.setText("Contraseña débil.");
-            } else if (isFocused) { lblErrorPas.setText(""); }
+            } else if (isFocused) {
+                lblErrorPas.setText("");
+            }
         });
         txtPassword.textProperty().addListener((o) -> lblErrorPas.setText(""));
 
-        // Confirmar Password
         txtConfirmPassword.focusedProperty().addListener((obs, old, isFocused) -> {
             if (!isFocused && !txtConfirmPassword.getText().equals(txtPassword.getText())) {
                 lblErrorConfirm.setText("Las contraseñas no coinciden.");
-            } else if (isFocused) { lblErrorConfirm.setText(""); }
+            } else if (isFocused) {
+                lblErrorConfirm.setText("");
+            }
         });
         txtConfirmPassword.textProperty().addListener((o) -> lblErrorConfirm.setText(""));
     }
 
     private void cargarAvataresDesplegable() {
         flowAvatares.getChildren().clear();
+
         for (int i = 0; i <= 9; i++) {
-            String nombreImagen = i + "" + i + ".png"; 
+            String nombreImagen = i + "" + i + ".png";
+
             try {
-                String ruta = "/resources/avatars/" + nombreImagen;
-                URL urlImg = getClass().getResource(ruta);
-                
+                String rutaRecurso = "/resources/avatars/" + nombreImagen;
+                URL urlImg = getClass().getResource(rutaRecurso);
+
                 if (urlImg != null) {
                     ImageView iv = new ImageView(new Image(urlImg.toString()));
-                    iv.setFitHeight(55); iv.setFitWidth(55);
+                    iv.setFitHeight(55);
+                    iv.setFitWidth(55);
                     iv.setPreserveRatio(true);
                     iv.setCursor(Cursor.HAND);
-                    
+
                     iv.setOnMouseClicked(e -> {
                         imgPerfil.setImage(iv.getImage());
-                        DatosCompartidos.avatarElegido = iv.getImage();
+
+                        avatarPathSeleccionado = "src/resources/avatars/" + nombreImagen;
+
                         handleToggleAvatarPanel();
                     });
+
                     flowAvatares.getChildren().add(iv);
                 }
             } catch (Exception e) {
@@ -127,15 +139,13 @@ public class RegistroController implements Initializable {
     private void handleRegistrar() {
         try {
             SportActivityApp app = SportActivityApp.getInstance();
-            Image imagenParaRegistrar = imgPerfil.getImage();
 
-            // Pasamos la variable de tipo Image para resolver la ambigüedad del método
             boolean exito = app.registerUser(
-                txtNickname.getText(), 
-                txtEmail.getText(), 
-                txtPassword.getText(), 
-                dpFecha.getValue(), 
-                imagenParaRegistrar
+                    txtNickname.getText(),
+                    txtEmail.getText(),
+                    txtPassword.getText(),
+                    dpFecha.getValue(),
+                    avatarPathSeleccionado
             );
 
             if (exito) {
@@ -144,8 +154,15 @@ public class RegistroController implements Initializable {
             } else {
                 lblErrorNick.setText("El nickname ya existe.");
             }
-        } catch (Exception e) { e.printStackTrace(); }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            lblErrorFn.setText("Error al registrar usuario.");
+        }
     }
 
-    @FXML private void handleVolverLogin() { SceneManager.loadScene("/login/Login.fxml"); }
+    @FXML
+    private void handleVolverLogin() {
+        SceneManager.loadScene("/login/Login.fxml");
+    }
 }
