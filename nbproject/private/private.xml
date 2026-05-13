@@ -7,11 +7,15 @@
             <file>file:/C:/Users/jsole/Desktop/2026/IPC/entrega/FINAL/POI_UPV/src/poiupv/FXMLDocumentController.java</file>
         </group>
         <group>
-            <file>file:/C:/IPC/RunningLaSafor_NAPL/src/login/LoginController.java</file>
-            <file>file:/C:/IPC/RunningLaSafor_NAPL/src/app/SceneManager.java</file>
-            <file>file:/C:/IPC/RunningLaSafor_NAPL/src/mapademo/FXMLDocumentController.java</file>
-            <file>file:/C:/IPC/RunningLaSafor_NAPL/src/view/ForgotPassword.fxml</file>
-            <file>file:/C:/IPC/RunningLaSafor_NAPL/src/login/ForgotPasswordController.java</file>
+            <file>file:/C:/Users/npere/Documents/UNIVERSIDAD/Segundo/IPC/MapaDemo/MapaDemo/src/mapademo/FXMLDocumentController.java</file>
+            <file>file:/C:/Users/npere/Documents/UNIVERSIDAD/Segundo/IPC/MapaDemo/MapaDemo/src/mapademo/FXMLDocument.fxml</file>
+            <file>file:/C:/Users/npere/Documents/UNIVERSIDAD/Segundo/IPC/MapaDemo/MapaDemo/src/mapademo/RegistroController.java</file>
+            <file>file:/C:/Users/npere/Documents/UNIVERSIDAD/Segundo/IPC/MapaDemo/MapaDemo/src/login/Login.fxml</file>
+            <file>file:/C:/Users/npere/Documents/UNIVERSIDAD/Segundo/IPC/MapaDemo/MapaDemo/src/login/LoginController.java</file>
+            <file>file:/C:/Users/npere/Documents/UNIVERSIDAD/Segundo/IPC/MapaDemo/MapaDemo/src/mapademo/Registro.fxml</file>
+            <file>file:/C:/Users/npere/Documents/UNIVERSIDAD/Segundo/IPC/MapaDemo/MapaDemo/src/mapademo/DatosCompartidos.java</file>
+            <file>file:/C:/Users/npere/Documents/UNIVERSIDAD/Segundo/IPC/MapaDemo/MapaDemo/src/mapademo/SelectorAvatar.fxml</file>
+            <file>file:/C:/Users/npere/Documents/UNIVERSIDAD/Segundo/IPC/MapaDemo/MapaDemo/src/mapademo/SelectorAvatarController.java</file>
         </group>
     </open-files>
 </project-private>
