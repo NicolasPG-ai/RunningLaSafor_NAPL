@@ -6,7 +6,20 @@ package mapademo;
 
 import java.net.URL;
 import java.util.ResourceBundle;
+import java.time.LocalDate; // Necesario para la fecha de nacimiento 
+import javafx.event.ActionEvent; // Para los métodos de los botones
+import javafx.fxml.FXML; // Fundamental para vincular con el FXML
 import javafx.fxml.Initializable;
+import javafx.scene.control.Button;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.PasswordField;
+import javafx.scene.control.TextField;
+import javafx.scene.image.ImageView;
+import javafx.scene.image.Image; // Para manejar el avatar 
+
+// Imports de la librería proporcionada
+import upv.ipc.sportlib.SportActivityApp; // Instancia de la app [cite: 261]
+import upv.ipc.sportlib.User; // Clase de usuario [cite: 182]
 
 /**
  * FXML Controller class
@@ -15,12 +28,38 @@ import javafx.fxml.Initializable;
  */
 public class EditarPerfilController implements Initializable {
 
-    /**
-     * Initializes the controller class.
-     */
+    @FXML
+    private TextField nombre; // Nickname
+    @FXML
+    private TextField correo; // Email
+    @FXML
+    private PasswordField contraseña; // Password
+    @FXML
+    private DatePicker fecha; // BirthDate
+    @FXML
+    private ImageView avatar; // Avatar
+    
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // TODO
-    }    
+        SportActivityApp app = SportActivityApp.getInstance(); 
+        User user = app.getCurrentUser(); 
+
+        if (user != null) {
+            nombre.setText(user.getNickName()); 
+            nombre.setEditable(false);
+
+
+            correo.setText(user.getEmail());
+
+            contraseña.setText(user.getPassword());
+
+            fecha.setValue(user.getBirthDate());
+
+            // 5. Cargar el avatar en el ImageView 
+            if (user.getAvatar() != null) {
+                avatar.setImage(user.getAvatar());
+            }
+        }
+    } 
     
 }
