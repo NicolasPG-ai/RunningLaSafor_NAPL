@@ -45,7 +45,6 @@ import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ContextMenu;
 import javafx.scene.control.Dialog;
-import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.control.MenuButton;
@@ -69,6 +68,10 @@ import javafx.util.Duration;
 import javafx.scene.control.Label;
 import upv.ipc.sportlib.SportActivityApp;
 import upv.ipc.sportlib.User;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
+import app.SceneManager;
 
 /**
  * Controlador principal de la aplicación de mapa con POIs.
@@ -164,6 +167,9 @@ public class FXMLDocumentController implements Initializable {
     private Label mousePosition;
     @FXML
     private SplitPane splitPane;
+    @FXML
+    private MenuButton menuPerfil;
+    
  
 
     // =========================================================
@@ -461,9 +467,12 @@ public class FXMLDocumentController implements Initializable {
 
         if (user != null) {
             welcomeLabel.setText("Bienvenido, " + user.getNickName());
+            cargarAvatarUsuario();
         } else {
             welcomeLabel.setText("Bienvenido");
+            cargarAvatarUsuario();
         }
+        
     }
 
     // =========================================================
@@ -636,6 +645,68 @@ public class FXMLDocumentController implements Initializable {
         circle.setCenterX(x);
         circle.setCenterY(y);
         mapPane.getChildren().add(circle); // Se añade sobre el mapa como cualquier nodo
+    }
+
+    @FXML
+    private void abrirPerfil(ActionEvent event) {
+        System.out.println("Abrir perfil");
+    }
+
+    @FXML
+    private void abrirConfiguracion(ActionEvent event) {
+        System.out.println("Abrir configuración");
+    }
+
+    @FXML
+    private void logout(ActionEvent event) {
+        try {
+            // Cerrar sesión
+            app.logout();
+
+            // Cargar la pantalla de login
+            SceneManager.loadScene("/login/Login.fxml");
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    
+    private void cargarAvatarUsuario() {
+        User user = app.getCurrentUser();
+        
+         if (user != null) {
+            System.out.println("Usuario actual = " + user);
+            System.out.println("Avatar del usuario = " + user.getAvatar());
+            System.out.println("Avatar compartido = " + DatosCompartidos.avatarElegido);
+        }
+        if (user == null) {
+            menuPerfil.setText("Perfil");
+            menuPerfil.setGraphic(null);
+            return;
+        }
+        
+        Image image = user.getAvatar();
+        
+        if (image == null) {
+            image = DatosCompartidos.avatarElegido;
+        }
+        
+        if (image == null) {
+            menuPerfil.setText("Perfil");
+            menuPerfil.setGraphic(null);
+            return;
+        }
+
+        ImageView imageView = new ImageView(image);
+        imageView.setFitWidth(32);
+        imageView.setFitHeight(32);
+        imageView.setPreserveRatio(false);
+
+        Circle clip = new Circle(16, 16, 16);
+        imageView.setClip(clip);
+
+        menuPerfil.setText("");
+        menuPerfil.setGraphic(imageView);
     }
 
 
