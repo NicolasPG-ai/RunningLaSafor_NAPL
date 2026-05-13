@@ -38,6 +38,12 @@ public class EditarPerfilController implements Initializable {
     private DatePicker fecha; // BirthDate
     @FXML
     private ImageView avatar; // Avatar
+    @FXML
+    private Button cambiarAvatar;
+    @FXML
+    private Button cancelar;
+    @FXML
+    private Button guardar;
     
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -54,8 +60,7 @@ public class EditarPerfilController implements Initializable {
             contraseña.setText(user.getPassword());
 
             fecha.setValue(user.getBirthDate());
-
-            // 5. Cargar el avatar en el ImageView 
+ 
             if (user.getAvatar() != null) {
                 avatar.setImage(user.getAvatar());
             }
