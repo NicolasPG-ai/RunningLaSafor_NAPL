@@ -74,6 +74,7 @@ import upv.ipc.sportlib.Activity;
 import upv.ipc.sportlib.TrackPoint;
 import upv.ipc.sportlib.MapRegion;
 import upv.ipc.sportlib.MapProjection;
+import javafx.scene.shape.StrokeLineJoin;
 
 /**
  * Controlador principal de la aplicación de mapa con POIs.
@@ -753,37 +754,55 @@ public class FXMLDocumentController implements Initializable {
             return;
         }
 
+        // 1. Carga el mapa
         buildMap(new File(region.getImagePath()));
 
-        Image map = new Image(new File(region.getImagePath()).toURI().toString());
+        // 2. Cargamos la imagen para obtener sus dimensiones (Esto es lo que tú tenías)
+        Image imagenMapa = new Image(new File(region.getImagePath()).toURI().toString());
 
+        // 3. LIMPIEZA: Para que no se acumulen rutas de intentos anteriores
+        mapPane.getChildren().removeIf(node -> node instanceof Polyline || node instanceof Circle);
+
+        // 4. Proyección con las dimensiones de la imagen
         MapProjection projection = new MapProjection(
             region,
-            map.getWidth(),
-            map.getHeight()
+            imagenMapa.getWidth(),
+            imagenMapa.getHeight()
         );
 
+        // 5. La línea de la ruta
         Polyline route = new Polyline();
         route.setStroke(Color.BLUE);
         route.setStrokeWidth(3);
+        // Asegúrate de haber puesto el import de StrokeLineJoin
+        route.setStrokeLineJoin(StrokeLineJoin.ROUND); 
 
         for (TrackPoint tp : activity.getTrackPoints()) {
             Point2D p = projection.project(tp);
             route.getPoints().addAll(p.getX(), p.getY());
         }
 
-        mapPane.getChildren().add(route);
-
-        TrackPoint inicio = activity.getStartPoint();
-        TrackPoint fin = activity.getEndPoint();
-
-        Point2D pInicio = projection.project(inicio);
-        Point2D pFin = projection.project(fin);
+        // 6. Puntos de inicio y fin
+        Point2D pInicio = projection.project(activity.getStartPoint());
+        Point2D pFin = projection.project(activity.getEndPoint());
 
         Circle cInicio = new Circle(pInicio.getX(), pInicio.getY(), 7, Color.GREEN);
         Circle cFin = new Circle(pFin.getX(), pFin.getY(), 7, Color.RED);
 
-        mapPane.getChildren().addAll(cInicio, cFin);
+        // 7. Añadir todo al panel
+        mapPane.getChildren().addAll(route, cInicio, cFin);
+        
+        // 1. Calculamos el centro de la actividad en píxeles
+        double centroX = (pInicio.getX() + pFin.getX()) / 2;
+        double centroY = (pInicio.getY() + pFin.getY()) / 2;
+
+        // 2. Ajustamos la posición del ScrollPane (valores entre 0 y 1)
+        // Dividimos la coordenada del punto entre el ancho total de la imagen
+        double hValue = centroX / imagenMapa.getWidth();
+        double vValue = centroY / imagenMapa.getHeight();
+
+        map_scrollpane.setHvalue(hValue);
+        map_scrollpane.setVvalue(vValue);
     }
 
 
