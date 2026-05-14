@@ -68,10 +68,12 @@ import javafx.util.Duration;
 import javafx.scene.control.Label;
 import upv.ipc.sportlib.SportActivityApp;
 import upv.ipc.sportlib.User;
-import javafx.fxml.FXMLLoader;
-import javafx.scene.Parent;
-import javafx.scene.Scene;
 import app.SceneManager;
+import javafx.scene.shape.Polyline;
+import upv.ipc.sportlib.Activity;
+import upv.ipc.sportlib.TrackPoint;
+import upv.ipc.sportlib.MapRegion;
+import upv.ipc.sportlib.MapProjection;
 
 /**
  * Controlador principal de la aplicación de mapa con POIs.
@@ -703,7 +705,42 @@ public class FXMLDocumentController implements Initializable {
         menuPerfil.setText("");
         menuPerfil.setGraphic(imageView);
     }
+    
+    @FXML
+    private void importarGPX(ActionEvent event) {
+        try {
+            FileChooser fc = new FileChooser();
+            fc.setTitle("Seleccionar fichero GPX");
+            fc.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Ficheros GPX", "*.gpx")
+            );
 
+            File gpxFile = fc.showOpenDialog(map_scrollpane.getScene().getWindow());
+
+            if (gpxFile == null) {
+                return;
+            }
+
+            Activity activity = app.importActivity(gpxFile);
+
+            Alert alert = new Alert(Alert.AlertType.INFORMATION);
+            alert.setTitle("GPX importado");
+            alert.setHeaderText("Importación correcta");
+            alert.setContentText(
+                "Actividad: " + activity.getName()
+            );
+            alert.showAndWait();
+        
+        } catch (Exception e) {
+            e.printStackTrace();
+
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Error");
+            alert.setHeaderText("No se pudo importar el GPX");
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+        }
+    }
 
 
 }
