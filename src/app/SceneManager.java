@@ -17,7 +17,7 @@ import javafx.stage.Stage;
 public class SceneManager {
     private static Stage mainStage;
     
-    public static final String INITIAL_SCENE = "/mapademo/Registro.fxml";
+    public static final String INITIAL_SCENE = "/login/Login.fxml";
 
     public static void init(Stage stage) {
         mainStage = stage;

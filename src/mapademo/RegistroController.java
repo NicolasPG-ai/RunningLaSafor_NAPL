@@ -48,7 +48,7 @@ public class RegistroController implements Initializable {
                     && !txtConfirmPassword.getText().isEmpty();
             boolean fechaOk = dpFecha.getValue() != null
                     && User.isOlderThan(dpFecha.getValue(), 12);
-            boolean avatarOk = avatarPathSeleccionado != null;
+            boolean avatarOk = imgPerfil.getImage() != null;
 
             return !(nickOk && emailOk && passOk && confirmOk && fechaOk && avatarOk);
         }, txtNickname.textProperty(), txtEmail.textProperty(), txtPassword.textProperty(),
