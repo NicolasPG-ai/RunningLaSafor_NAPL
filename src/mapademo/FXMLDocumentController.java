@@ -722,12 +722,15 @@ public class FXMLDocumentController implements Initializable {
             }
 
             Activity activity = app.importActivity(gpxFile);
+            
+            dibujarActividad(activity);
 
             Alert alert = new Alert(Alert.AlertType.INFORMATION);
             alert.setTitle("GPX importado");
             alert.setHeaderText("Importación correcta");
-            alert.setContentText(
-                "Actividad: " + activity.getName()
+            alert.setContentText( "Distancia: " 
+                + String.format("%.2f", activity.getTotalDistance() / 1000.0) 
+                + " km"
             );
             alert.showAndWait();
         
@@ -740,6 +743,47 @@ public class FXMLDocumentController implements Initializable {
             alert.setContentText(e.getMessage());
             alert.showAndWait();
         }
+    }
+    
+    private void dibujarActividad(Activity activity) {
+        MapRegion region = activity.getSuggestedMap();
+
+        if (region == null) {
+            System.out.println("No hay mapa sugerido para esta actividad.");
+            return;
+        }
+
+        buildMap(new File(region.getImagePath()));
+
+        Image map = new Image(new File(region.getImagePath()).toURI().toString());
+
+        MapProjection projection = new MapProjection(
+            region,
+            map.getWidth(),
+            map.getHeight()
+        );
+
+        Polyline route = new Polyline();
+        route.setStroke(Color.BLUE);
+        route.setStrokeWidth(3);
+
+        for (TrackPoint tp : activity.getTrackPoints()) {
+            Point2D p = projection.project(tp);
+            route.getPoints().addAll(p.getX(), p.getY());
+        }
+
+        mapPane.getChildren().add(route);
+
+        TrackPoint inicio = activity.getStartPoint();
+        TrackPoint fin = activity.getEndPoint();
+
+        Point2D pInicio = projection.project(inicio);
+        Point2D pFin = projection.project(fin);
+
+        Circle cInicio = new Circle(pInicio.getX(), pInicio.getY(), 7, Color.GREEN);
+        Circle cFin = new Circle(pFin.getX(), pFin.getY(), 7, Color.RED);
+
+        mapPane.getChildren().addAll(cInicio, cFin);
     }
 
 
