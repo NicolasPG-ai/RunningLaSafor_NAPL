@@ -661,7 +661,7 @@ public class FXMLDocumentController implements Initializable {
     private void logout(ActionEvent event) {
         try {
             // Cerrar sesión
-            app.logout();
+            SportActivityApp.getInstance().logout();
 
             // Cargar la pantalla de login
             SceneManager.loadScene("/login/Login.fxml");
@@ -674,11 +674,6 @@ public class FXMLDocumentController implements Initializable {
     private void cargarAvatarUsuario() {
         User user = app.getCurrentUser();
         
-         if (user != null) {
-            System.out.println("Usuario actual = " + user);
-            System.out.println("Avatar del usuario = " + user.getAvatar());
-            System.out.println("Avatar compartido = " + DatosCompartidos.avatarElegido);
-        }
         if (user == null) {
             menuPerfil.setText("Perfil");
             menuPerfil.setGraphic(null);

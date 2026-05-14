@@ -12,12 +12,22 @@
 
 <AnchorPane id="AnchorPane" prefHeight="500.0" prefWidth="800.0" style="-fx-background-color: linear-gradient(to bottom right, #EEF2FF, #DCE7FF);" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="login.LoginController">
    <children>
-      <VBox alignment="CENTER" fillWidth="false" layoutX="230.0" layoutY="40.0" prefHeight="380.0" prefWidth="340.0" spacing="15.0" style="-fx-background-color: rgba(255,255,255,0.92); -fx-background-radius: 15; -fx-padding: 30; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 18, 0, 0, 4);">
+      <VBox alignment="CENTER" fillWidth="false" layoutX="230.0" layoutY="40.0" prefHeight="400.0" prefWidth="340.0" spacing="14.0" style="-fx-background-color: rgba(255,255,255,0.92); -fx-background-radius: 15; -fx-padding: 30; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 18, 0, 0, 4);" AnchorPane.bottomAnchor="20.0" AnchorPane.topAnchor="20.0">
          <children>
             <Label style="-fx-font-size: 28px; -fx-font-weight: bold;" text="Running La Safor  🏃" />
             <Label style="-fx-font-size: 14px; -fx-text-fill: #666666;" text="Inicia sesión para continuar" />
-            <TextField fx:id="nicknameField" prefHeight="40.0" prefWidth="260.0" promptText="Nickname" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #D6DCEF; -fx-border-width: 1; -fx-padding: 10; -fx-font-size: 14px;" />
-            <PasswordField fx:id="passwordField" onAction="#handleLogin" prefHeight="40.0" prefWidth="260.0" promptText="Contraseña" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #D6DCEF; -fx-border-width: 1; -fx-padding: 10; -fx-font-size: 14px;" />
+            <Label maxWidth="260.0" prefWidth="260.0" style="-fx-font-size: 13px; -fx-text-fill: #444444; -fx-font-weight: bold;" text="Usuario">
+               <padding>
+                  <Insets bottom="2.0" top="6.0" />
+               </padding>
+            </Label>
+            <TextField fx:id="nicknameField" prefHeight="40.0" prefWidth="260.0" promptText="Introduce tu usuario" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #D6DCEF; -fx-border-width: 1; -fx-padding: 10; -fx-font-size: 14px;" />
+            <Label maxWidth="260.0" prefWidth="260.0" style="-fx-font-size: 13px; -fx-text-fill: #444444; -fx-font-weight: bold;" text="Contraseña">
+               <padding>
+                  <Insets bottom="2.0" top="6.0" />
+               </padding>
+            </Label>
+            <PasswordField fx:id="passwordField" onAction="#handleLogin" prefHeight="40.0" prefWidth="260.0" promptText="Introduce tu contraseña" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #D6DCEF; -fx-border-width: 1; -fx-padding: 10; -fx-font-size: 14px;" />
             <HBox alignment="CENTER_LEFT" prefWidth="260.0">
                <children>
                   <Hyperlink fx:id="forgotPasswordLink" alignment="TOP_CENTER" onAction="#handleForgotPassword" style="-fx-text-fill: #4A6CF7; -fx-font-size: 11px;" text="¿He olvidado mi contraseña?" />
