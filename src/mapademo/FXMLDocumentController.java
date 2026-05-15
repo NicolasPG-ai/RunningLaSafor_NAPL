@@ -66,14 +66,12 @@ import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 import javafx.scene.control.Label;
-import upv.ipc.sportlib.SportActivityApp;
-import upv.ipc.sportlib.User;
 import app.SceneManager;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Parent;
+import javafx.scene.Scene;
 import javafx.scene.shape.Polyline;
-import upv.ipc.sportlib.Activity;
-import upv.ipc.sportlib.TrackPoint;
-import upv.ipc.sportlib.MapRegion;
-import upv.ipc.sportlib.MapProjection;
+import upv.ipc.sportlib.*;
 import javafx.scene.shape.StrokeLineJoin;
 
 /**
@@ -727,29 +725,36 @@ public class FXMLDocumentController implements Initializable {
                 return;
             }
 
+            // 1. Importas la actividad
             Activity activity = app.importActivity(gpxFile);
             
+            // 2. La dibujas en el mapa (esto ya lo tenías)
             dibujarActividad(activity);
 
-            Alert alert = new Alert(Alert.AlertType.INFORMATION);
-            alert.setTitle("GPX importado");
-            alert.setHeaderText("Importación correcta");
-            alert.setContentText( "Distancia: " 
-                + String.format("%.2f", activity.getTotalDistance() / 1000.0) 
-                + " km"
-            );
-            alert.showAndWait();
+            // 3. ¡MAGIA! En lugar del Alert, abrimos tu pantalla de Estadísticas
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/mapademo/Estadisticas.fxml"));
+            Parent root = loader.load();
+
+            // Obtenemos tu controlador y le pasamos la actividad
+            EstadisticasController controller = loader.getController();
+            controller.setActividad(activity);
+
+            // Creamos una nueva ventanita flotante para las estadísticas
+            Stage stage = new Stage();
+            stage.setTitle("Estadísticas del Entrenamiento");
+            stage.setScene(new Scene(root));
+            stage.show(); // Usamos show() en vez de showAndWait() para que el usuario pueda ver el mapa de fondo
         
         } catch (Exception e) {
             e.printStackTrace();
-
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Error");
-            alert.setHeaderText("No se pudo importar el GPX");
+            alert.setHeaderText("No se pudo importar o leer el GPX");
             alert.setContentText(e.getMessage());
             alert.showAndWait();
         }
     }
+    
     
     private void dibujarActividad(Activity activity) {
         MapRegion region = activity.getSuggestedMap();
