@@ -652,7 +652,12 @@ public class FXMLDocumentController implements Initializable {
 
     @FXML
     private void abrirPerfil(ActionEvent event) {
-        System.out.println("Abrir perfil");
+        try {
+            SceneManager.loadScene("/mapademo/EditarPerfil.fxml");
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error al cargar la pantalla de perfil.");
+        }
     }
 
     @FXML

@@ -35,6 +35,9 @@ public class RegistroController implements Initializable {
     public void initialize(URL url, ResourceBundle rb) {
         configurarValidacionFoco();
         cargarAvataresDesplegable();
+        
+        panelSeleccionAvatar.setVisible(false);
+        panelSeleccionAvatar.setManaged(false);
 
         btnRegistrar.setCursor(Cursor.HAND);
         btnAbrirAvatar.setCursor(Cursor.HAND);
