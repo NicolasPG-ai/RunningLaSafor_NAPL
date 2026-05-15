@@ -431,6 +431,7 @@ public class FXMLDocumentController implements Initializable {
         buildMap(new File("maps/upv.jpg"));
         
         app = SportActivityApp.getInstance();
+        cargarActividadesUsuario();
 
         User user = app.getCurrentUser();
 
@@ -694,24 +695,11 @@ public class FXMLDocumentController implements Initializable {
             Activity activity = app.importActivity(gpxFile);
             
             map_listview.getItems().add(activity);
+            map_listview.getSelectionModel().select(activity);
             
             // 2. La dibujas en el mapa (esto ya lo tenías)
             dibujarActividad(activity);
-
-            // 3. ¡MAGIA! En lugar del Alert, abrimos tu pantalla de Estadísticas
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/mapademo/Estadisticas.fxml"));
-            Parent root = loader.load();
-
-            // Obtenemos tu controlador y le pasamos la actividad
-            EstadisticasController controller = loader.getController();
-            controller.setActividad(activity);
-
-            // Creamos una nueva ventanita flotante para las estadísticas
-            Stage stage = new Stage();
-            stage.setTitle("Estadísticas del Entrenamiento");
-            stage.setScene(new Scene(root));
-            stage.show(); // Usamos show() en vez de showAndWait() para que el usuario pueda ver el mapa de fondo
-        
+            
         } catch (Exception e) {
             e.printStackTrace();
             Alert alert = new Alert(Alert.AlertType.ERROR);
@@ -792,6 +780,58 @@ public class FXMLDocumentController implements Initializable {
             System.out.println("Error al cargar la pantalla de resumen mensual.");
         }
     }
+    
+    private void cargarActividadesUsuario() {
+        try {
+            map_listview.getItems().clear();
 
+            for (Activity activity : app.getUserActivities()) {
+                map_listview.getItems().add(activity);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    
+    @FXML
+    private void verEstadisticasActividad(ActionEvent event) {
+        Activity activity = map_listview.getSelectionModel().getSelectedItem();
+
+        if (activity == null) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Sin actividad seleccionada");
+            alert.setHeaderText("Selecciona una actividad");
+            alert.setContentText("Primero selecciona una actividad de la lista.");
+            alert.showAndWait();
+            return;
+        }
+
+        abrirVentanaEstadisticas(activity);
+    }
+    
+    private void abrirVentanaEstadisticas(Activity activity) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/mapademo/Estadisticas.fxml"));
+            Parent root = loader.load();
+
+            EstadisticasController controller = loader.getController();
+            controller.setActividad(activity);
+
+            Stage stage = new Stage();
+            stage.setTitle("Estadísticas del Entrenamiento");
+            stage.setScene(new Scene(root));
+            stage.show();
+
+        } catch (Exception e) {
+            e.printStackTrace();
+
+            Alert alert = new Alert(Alert.AlertType.ERROR);
+            alert.setTitle("Error");
+            alert.setHeaderText("No se pudieron abrir las estadísticas");
+            alert.setContentText(e.getMessage());
+            alert.showAndWait();
+        }
+    }
 
 }
