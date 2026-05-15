@@ -139,7 +139,7 @@ public class FXMLDocumentController implements Initializable {
 
     /** Lista lateral que muestra todos los POIs añadidos al mapa. */
     @FXML
-    private ListView<Poi> map_listview;
+    private ListView<Activity> map_listview;
 
     /** ScrollPane que envuelve el mapa y permite desplazarlo. */
     @FXML
@@ -254,44 +254,13 @@ public class FXMLDocumentController implements Initializable {
     @FXML
     void listClicked(MouseEvent event) {
         // Obtenemos el POI seleccionado; si no hay ninguno, salimos
-        Poi itemSelected = map_listview.getSelectionModel().getSelectedItem();
-        if (itemSelected == null) return;
+        Activity itemSelected = map_listview.getSelectionModel().getSelectedItem();
 
-        // ── Dimensiones del mapa con el zoom actual aplicado ──────────
-        double mapWidth  = mapPane.getWidth()  * zoomGroup.getScaleX();
-        double mapHeight = mapPane.getHeight() * zoomGroup.getScaleY();
+        if (itemSelected == null) {
+            return;
+        }
 
-        // ── Posición del POI escalada ──────────────────────────────────
-        // getPosition() devuelve las coordenadas en el sistema local del
-        // mapPane (sin zoom). Las multiplicamos por el factor de escala
-        // para obtener la posición real en pantalla.
-        double poiX = itemSelected.getPosition().getX() * zoomGroup.getScaleX();
-        double poiY = itemSelected.getPosition().getY() * zoomGroup.getScaleY();
-
-        // ── Tamaño visible del ScrollPane (viewport) ───────────────────
-        double viewW = map_scrollpane.getViewportBounds().getWidth();
-        double viewH = map_scrollpane.getViewportBounds().getHeight();
-
-        // ── Cálculo del scroll normalizado [0, 1] ─────────────────────
-        // Restamos la mitad del viewport para que el POI quede centrado
-        // y no en la esquina superior-izquierda del área visible.
-        double scrollH = (poiX - viewW / 2) / (mapWidth  - viewW);
-        double scrollV = (poiY - viewH / 2) / (mapHeight - viewH);
-
-        // Garantizamos que el valor esté dentro del rango válido [0, 1]
-        scrollH = Math.max(0, Math.min(1, scrollH));
-        scrollV = Math.max(0, Math.min(1, scrollV));
-
-        // ── Animación suave con Timeline ──────────────────────────────
-        // Timeline interpola los valores de las propiedades a lo largo
-        // del tiempo. KeyValue define qué propiedad animar y hasta qué
-        // valor; KeyFrame define en qué instante se alcanza ese valor.
-        final Timeline timeline = new Timeline();
-        final KeyValue kv1 = new KeyValue(map_scrollpane.hvalueProperty(), scrollH);
-        final KeyValue kv2 = new KeyValue(map_scrollpane.vvalueProperty(), scrollV);
-        final KeyFrame kf  = new KeyFrame(Duration.millis(500), kv1, kv2);
-        timeline.getKeyFrames().add(kf);
-        timeline.play(); // Inicia la animación (no bloquea el hilo de la UI)
+        dibujarActividad(itemSelected);
 
     }
 
@@ -441,19 +410,18 @@ public class FXMLDocumentController implements Initializable {
                //  setCellFactory() define cómo se renderiza cada celda
         //  de forma independiente al modelo Poi.
         //  Aquí mostramos "CÓDIGO – Nombre" en cada fila.
-        map_listview.setCellFactory(listView -> new ListCell<Poi>() {
+        map_listview.setCellFactory(listView -> new ListCell<Activity>() {
             @Override
-            protected void updateItem(Poi poi, boolean empty) {
-                // Siempre llamar a super primero (requerido por JavaFX)
-                super.updateItem(poi, empty);
+            protected void updateItem(Activity activity, boolean empty) {
+                super.updateItem(activity, empty);
 
-                if (empty || poi == null) {
-                    // Celda vacía: limpiamos texto y gráfico
+                if (empty || activity == null) {
                     setText(null);
                     setGraphic(null);
                 } else {
-                    // Mostramos código y nombre separados por un guión largo
-                    setText(poi.getCode() + " – " + poi.getPosition());
+                    setText(activity.getName() + "\n"
+                    + String.format("%.2f km", activity.getTotalDistance() / 1000.0)
+                    + " · " + activity.getDuration());
                 }
             }
         });
@@ -582,9 +550,6 @@ public class FXMLDocumentController implements Initializable {
             // FIX 1: confirmamos la posición como Point2D para compatibilidad
             // con getPosition(), usando las mismas coordenadas (x, y).
             poi.setPosition(new Point2D(x, y));
-
-            // Añadimos el POI al ListView (la CellFactory mostrará nombre y código)
-            map_listview.getItems().add(poi);
 
             // FIX 1: usamos (x, y) tanto para el modelo como para el Text,
             // garantizando que la etiqueta aparezca exactamente donde se hizo clic.
@@ -727,6 +692,8 @@ public class FXMLDocumentController implements Initializable {
 
             // 1. Importas la actividad
             Activity activity = app.importActivity(gpxFile);
+            
+            map_listview.getItems().add(activity);
             
             // 2. La dibujas en el mapa (esto ya lo tenías)
             dibujarActividad(activity);
