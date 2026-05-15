@@ -1,5 +1,6 @@
 package mapademo;
 
+import app.SceneManager;
 import java.net.URL;
 import java.time.LocalDate;
 import java.time.Month;
@@ -8,6 +9,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.ResourceBundle;
 import javafx.collections.FXCollections;
+import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.ComboBox;
@@ -104,6 +106,15 @@ public class ResumenMensualController implements Initializable {
             lblRitmoMedio.setText(String.format("%02d:%02d min/km", rMin, rSeg));
         } else {
             lblRitmoMedio.setText("--:-- min/km");
+        }
+    }
+    
+    @FXML
+    private void volverAlMapa(ActionEvent event) {
+        try {
+            SceneManager.loadScene("/mapademo/FXMLDocument.fxml");
+        } catch (Exception e) {
+            e.printStackTrace();
         }
     }
 }

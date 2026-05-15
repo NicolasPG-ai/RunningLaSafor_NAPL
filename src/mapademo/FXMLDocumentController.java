@@ -814,6 +814,17 @@ public class FXMLDocumentController implements Initializable {
         map_scrollpane.setHvalue(hValue);
         map_scrollpane.setVvalue(vValue);
     }
+    
+    @FXML
+    private void abrirResumenMensual(ActionEvent event) {
+        try {
+            // Usamos el SceneManager que ya tienes en el proyecto
+            SceneManager.loadScene("/mapademo/ResumenMensual.fxml");
+        } catch (Exception e) {
+            e.printStackTrace();
+            System.out.println("Error al cargar la pantalla de resumen mensual.");
+        }
+    }
 
 
 }
