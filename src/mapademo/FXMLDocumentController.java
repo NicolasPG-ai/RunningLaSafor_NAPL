@@ -380,12 +380,16 @@ public class FXMLDocumentController implements Initializable {
         ejeXDistancia.setAutoRanging(true);
         ejeYAltitud.setAutoRanging(true);
         
+        // ¡TRUCO DE ORO! Le decimos a JavaFX que NO fuerce el eje Y a empezar en 0.
+        // Así las montañas se verán con mucho más detalle y contraste.
+        ejeYAltitud.setForceZeroInRange(false);
+        
         XYChart.Series<Number, Number> series = new XYChart.Series<>();
 
         double distanciaAcumuladaMetros = 0.0;
         List<TrackPoint> puntos = activity.getTrackPoints();
         
-        // ¡NUEVO! Lista para guardar los kilómetros de cada punto (necesaria para Tarea 11)
+        // Lista para guardar los kilómetros de cada punto (necesaria para Tarea 11)
         java.util.List<Double> distanciasKm = new java.util.ArrayList<>();
 
         if (puntos != null && !puntos.isEmpty()) {
@@ -404,7 +408,7 @@ public class FXMLDocumentController implements Initializable {
         graficaElevacion.getData().add(series);
 
         // ==========================================
-        // 2. DIBUJAR LA RUTA EN EL MAPA VISUAL (TAREA 12)
+        // 2. DIBUJAR LA RUTA EN EL MAPA VISUAL (TAREA 12 - Mapa de calor)
         // ==========================================
         MapRegion region = activity.getSuggestedMap();
 
@@ -417,51 +421,54 @@ public class FXMLDocumentController implements Initializable {
         buildMap(new File(region.getImagePath()));
         Image imagenMapa = new Image(new File(region.getImagePath()).toURI().toString());
 
-        // ¡ACTUALIZADO! Limpieza de líneas anteriores (añadimos javafx.scene.shape.Line)
+        // Limpieza de líneas anteriores (Polyline del código viejo, Circle, y Line del nuevo mapa de calor)
         mapPane.getChildren().removeIf(node -> node instanceof Polyline || node instanceof Circle || node instanceof javafx.scene.shape.Line);
 
         // Proyección
         MapProjection projection = new MapProjection(region, imagenMapa.getWidth(), imagenMapa.getHeight());
 
-        // --- MAPA DE CALOR (TAREA 12) ---
+        // --- INICIO CÓDIGO MAPA DE CALOR ---
         
         // 1. Buscamos la velocidad máxima y mínima para crear nuestra escala
         double minSpeed = Double.MAX_VALUE;
         double maxSpeed = Double.MIN_VALUE;
 
-        for (int i = 0; i < puntos.size() - 1; i++) {
-            double velocidadSegmento = puntos.get(i).speedTo(puntos.get(i+1));
-            if (velocidadSegmento < minSpeed) minSpeed = velocidadSegmento;
-            if (velocidadSegmento > maxSpeed) maxSpeed = velocidadSegmento;
+        // Necesitamos al menos 2 puntos para poder calcular velocidades
+        if (puntos != null && puntos.size() > 1) {
+            for (int i = 0; i < puntos.size() - 1; i++) {
+                double velocidadSegmento = puntos.get(i).speedTo(puntos.get(i+1));
+                if (velocidadSegmento < minSpeed) minSpeed = velocidadSegmento;
+                if (velocidadSegmento > maxSpeed) maxSpeed = velocidadSegmento;
+            }
+
+            // Evitamos división por cero si la ruta es totalmente plana o velocidad constante
+            if (maxSpeed == minSpeed) maxSpeed = minSpeed + 1.0;
+
+            // 2. Dibujamos cada pequeño segmento con su color
+            for (int i = 0; i < puntos.size() - 1; i++) {
+                TrackPoint tp1 = puntos.get(i);
+                TrackPoint tp2 = puntos.get(i+1);
+
+                Point2D p1 = projection.project(tp1);
+                Point2D p2 = projection.project(tp2);
+
+                javafx.scene.shape.Line segmento = new javafx.scene.shape.Line(p1.getX(), p1.getY(), p2.getX(), p2.getY());
+                segmento.setStrokeWidth(4); // Un poco más grueso para que se vea bien el color
+                segmento.setStrokeLineCap(javafx.scene.shape.StrokeLineCap.ROUND);
+
+                double velocidad = tp1.speedTo(tp2);
+                
+                // Calculamos en qué punto de la escala (de 0.0 a 1.0) está esta velocidad
+                double normalizado = (velocidad - minSpeed) / (maxSpeed - minSpeed);
+
+                // Interpolamos: 0.0 (lento) será ROJO, 1.0 (rápido) será VERDE
+                Color colorTramo = Color.RED.interpolate(Color.GREEN, normalizado);
+                segmento.setStroke(colorTramo);
+
+                mapPane.getChildren().add(segmento);
+            }
         }
-
-        // Evitamos división por cero si la ruta es totalmente plana o simulada
-        if (maxSpeed == minSpeed) maxSpeed = minSpeed + 1.0;
-
-        // 2. Dibujamos cada pequeño segmento con su color
-        for (int i = 0; i < puntos.size() - 1; i++) {
-            TrackPoint tp1 = puntos.get(i);
-            TrackPoint tp2 = puntos.get(i+1);
-
-            Point2D p1 = projection.project(tp1);
-            Point2D p2 = projection.project(tp2);
-
-            javafx.scene.shape.Line segmento = new javafx.scene.shape.Line(p1.getX(), p1.getY(), p2.getX(), p2.getY());
-            segmento.setStrokeWidth(4); // Un poco más grueso para que se vea bien el color
-            segmento.setStrokeLineCap(javafx.scene.shape.StrokeLineCap.ROUND);
-
-            double velocidad = tp1.speedTo(tp2);
-            // Calculamos en qué punto de la escala (de 0.0 a 1.0) está esta velocidad
-            double normalizado = (velocidad - minSpeed) / (maxSpeed - minSpeed);
-
-            // Interpolamos: 0.0 (lento) será ROJO, 1.0 (rápido) será VERDE
-            Color colorTramo = Color.RED.interpolate(Color.GREEN, normalizado);
-            segmento.setStroke(colorTramo);
-
-            mapPane.getChildren().add(segmento);
-        }
-
-        // --- FIN MAPA DE CALOR ---
+        // --- FIN CÓDIGO MAPA DE CALOR ---
 
         Point2D pInicio = projection.project(activity.getStartPoint());
         Point2D pFin = projection.project(activity.getEndPoint());
@@ -478,20 +485,8 @@ public class FXMLDocumentController implements Initializable {
         marcadorInteractivo.setStrokeWidth(2);
         marcadorInteractivo.setVisible(false); // Oculto hasta que el ratón entre en la gráfica
 
-        // Añadimos los círculos interactivos y de inicio/fin al mapa
+        // Añadimos las chinchetas y el marcador al mapa (las líneas ya se añadieron en el bucle)
         mapPane.getChildren().addAll(cInicio, cFin, marcadorInteractivo);
-        
-        // ==========================================
-        // 3. TAREA 11: INTERACTIVIDAD GRÁFICA -> MAPA
-        // ==========================================
-        // Creamos el "puntero" que se moverá por la ruta persiguiendo al ratón
-        Circle marcadorInteractivo = new Circle(0, 0, 8, Color.ORANGE);
-        marcadorInteractivo.setStroke(Color.WHITE);
-        marcadorInteractivo.setStrokeWidth(2);
-        marcadorInteractivo.setVisible(false); // Oculto hasta que el ratón entre en la gráfica
-
-        // Añadimos todo al panel del mapa
-        mapPane.getChildren().addAll(route, cInicio, cFin, marcadorInteractivo);
         
         // Evento: Mover el ratón por la gráfica
         graficaElevacion.setOnMouseMoved(event -> {
