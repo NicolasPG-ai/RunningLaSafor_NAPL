@@ -9,26 +9,33 @@ import upv.ipc.sportlib.Activity;
 
 public class EstadisticasController implements Initializable {
 
-    // Las etiquetas (Labels) que tendrás que poner en tu Scene Builder
+    // Etiquetas existentes
     @FXML private Label lblNombreRuta;
     @FXML private Label lblDistancia;
     @FXML private Label lblDuracion;
     @FXML private Label lblVelocidad;
     @FXML private Label lblRitmo;
 
+    // NUEVAS etiquetas para el desnivel (Tarea 6 ampliada)
+    @FXML private Label lblDesnivelPositivo;
+    @FXML private Label lblDesnivelNegativo;
+
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // Al principio, dejamos todo con guiones por si tarda en cargar
+        // Inicialización con guiones
         lblNombreRuta.setText("Cargando...");
         lblDistancia.setText("-- km");
         lblDuracion.setText("--:--:--");
         lblVelocidad.setText("-- km/h");
         lblRitmo.setText("-- min/km");
+        
+        // Inicialización de los nuevos campos
+        lblDesnivelPositivo.setText("-- m");
+        lblDesnivelNegativo.setText("-- m");
     }
 
     /**
-     * Este es el método que recibe la ruta (Activity) desde fuera
-     * y hace todas las matemáticas para rellenar la pantalla.
+     * Recibe la actividad y rellena todos los campos de la pantalla.
      */
     public void setActividad(Activity actividad) {
         if (actividad == null) {
@@ -36,30 +43,28 @@ public class EstadisticasController implements Initializable {
             return;
         }
 
-        // 1. Mostrar el Nombre
+        // 1. Nombre de la ruta
         String nombre = actividad.getName();
         lblNombreRuta.setText((nombre != null && !nombre.isEmpty()) ? nombre : "Ruta sin nombre");
 
-        // 2. Calcular Distancia (Pasar de metros a kilómetros)
+        // 2. Distancia (de metros a km)
         double metros = actividad.getTotalDistance();
         double km = metros / 1000.0;
         lblDistancia.setText(String.format("%.2f km", km));
 
-        // 3. Calcular Duración (Pasar de segundos a HH:mm:ss)
+        // 3. Duración (de segundos a HH:mm:ss)
         long totalSegundos = actividad.getDuration().getSeconds();
         long horas = totalSegundos / 3600;
         long minutos = (totalSegundos % 3600) / 60;
         long segundos = totalSegundos % 60;
         lblDuracion.setText(String.format("%02d:%02d:%02d", horas, minutos, segundos));
 
-        // 4. Calcular Velocidad y Ritmo (Solo si hay tiempo y distancia válidos)
+        // 4. Velocidad y Ritmo
         if (totalSegundos > 0 && km > 0) {
-            // Velocidad = km / horas totales
             double horasTotales = totalSegundos / 3600.0;
             double velocidad = km / horasTotales;
             lblVelocidad.setText(String.format("%.1f km/h", velocidad));
             
-            // Ritmo = minutos totales / km
             double minutosPorKm = (totalSegundos / 60.0) / km;
             int minRitmo = (int) minutosPorKm;
             int segRitmo = (int) ((minutosPorKm - minRitmo) * 60);
@@ -68,5 +73,13 @@ public class EstadisticasController implements Initializable {
             lblVelocidad.setText("0.0 km/h");
             lblRitmo.setText("00:00 min/km");
         }
+
+        // 5. NUEVO: Desniveles (Datos directos de la librería)
+        // Usamos %.0f porque el desnivel se suele mostrar sin decimales en metros
+        double gain = actividad.getElevationGain();
+        double loss = actividad.getElevationLoss();
+        
+        lblDesnivelPositivo.setText(String.format("+%.0f m", gain));
+        lblDesnivelNegativo.setText(String.format("-%.0f m", loss));
     }
 }
