@@ -1,28 +1,8 @@
 /*
  * ============================================================
- *  PROYECTO EJEMPLO – IPC 2026
- *  Asignatura: Interfaces Persona-Computador
- *  Universitat Politècnica de València
- * ============================================================
- *
- *  DESCRIPCIÓN GENERAL
- *  -------------------
- *  Este controlador gestiona la vista principal de la aplicación
- *  de puntos de interés (POI) sobre un mapa.
- *
- *  Funcionalidades implementadas:
- *   1. Carga y visualización de una imagen de mapa.
- *   2. Zoom interactivo mediante un Slider.
- *   3. Añadir POIs (texto) y anotaciones (círculos) con clic derecho.
- *   4. Listado de POIs en un ListView con CellFactory personalizada.
- *   5. Centrado animado del mapa al seleccionar un POI de la lista.
- *   6. Modo inserción: activar con botón y colocar POI con siguiente clic.
- *
- *  PATRÓN UTILIZADO: MVC (Model-View-Controller)
- *   - Modelo : clase Poi  (datos del punto de interés)
- *   - Vista  : FXMLDocument.fxml  (layout declarativo)
- *   - Control: esta clase (lógica de interacción)
- *
+ * PROYECTO EJEMPLO – IPC 2026
+ * Asignatura: Interfaces Persona-Computador
+ * Universitat Politècnica de València
  * ============================================================
  */
 package mapademo;
@@ -32,6 +12,7 @@ import java.io.IOException;
 import java.net.URL;
 import java.util.Optional;
 import java.util.ResourceBundle;
+import java.util.List;
 import javafx.animation.KeyFrame;
 import javafx.animation.KeyValue;
 import javafx.animation.Timeline;
@@ -74,295 +55,111 @@ import javafx.scene.shape.Polyline;
 import upv.ipc.sportlib.*;
 import javafx.scene.shape.StrokeLineJoin;
 
-/**
- * Controlador principal de la aplicación de mapa con POIs.
- *
- * La anotación @FXML conecta automáticamente los campos de esta clase
- * con los elementos declarados en el fichero FXML mediante su atributo fx:id.
- *
- * Implementa {@link Initializable} para poder ejecutar código de
- * inicialización una vez que el FXML ha sido cargado completamente.
- */
+// --- NUEVOS IMPORTS PARA LA GRÁFICA (TAREA 8) ---
+import javafx.scene.chart.AreaChart;
+import javafx.scene.chart.NumberAxis;
+import javafx.scene.chart.XYChart;
+
 public class FXMLDocumentController implements Initializable {
 
-    // =========================================================
-    //  ESTRUCTURA DE NODOS PARA ZOOM
-    // =========================================================
-    //
-    //  El zoom se consigue escalando un Group (zoomGroup).
-    //  Escalar un Group NO desplaza los nodos que contiene,
-    //  lo que evita el "salto" visual al hacer zoom.
-    //
-    //  Jerarquía de nodos:
-    //
-    //  ScrollPane (map_scrollpane)
-    //   └─ contentGroup          ← Group raíz dentro del ScrollPane
-    //       └─ zoomGroup         ← se escala para el zoom
-    //           └─ mapPane       ← Pane con la imagen y los POIs
-    //               ├─ ImageView ← imagen del mapa
-    //               ├─ Text      ← etiquetas de POIs
-    //               └─ Circle    ← anotaciones circulares
-    //
-    // =========================================================
-
-    /** Group que se escala para aplicar el zoom. */
     private Group zoomGroup;
-
-    /**
-     * Pane que actúa como lienzo del mapa.
-     * Contiene la imagen de fondo y todos los elementos superpuestos
-     * (textos, círculos, etc.). Sus dimensiones coinciden con las de
-     * la imagen cargada.
-     */
     private Pane mapPane;
-
-    
-    /** Menú contextual reutilizable para el clic derecho sobre el mapa. */
     private ContextMenu mapContextMenu;
-
-
-    /**
-     * Indica si el controlador está en modo inserción de POI.
-     * {@code true} → el próximo clic izquierdo sobre el mapa abre el diálogo.
-     */
     private boolean insertionMode = false;
     
-    @FXML
-    //Etiqueta Bienvenido
-    private Label welcomeLabel;
-
+    @FXML private Label welcomeLabel;
     private SportActivityApp app;
 
-    // =========================================================
-    //  ELEMENTOS FXML  (inyectados automáticamente por el cargador)
-    // =========================================================
-
-    /** Lista lateral que muestra todos los POIs añadidos al mapa. */
-    @FXML
-    private ListView<Activity> map_listview;
-
-    /** ScrollPane que envuelve el mapa y permite desplazarlo. */
-    @FXML
-    private ScrollPane map_scrollpane;
-
-    /**
-     * Slider de zoom.
-     * Rango: [0.5 – 1.5]. Valor inicial: 1.0 (sin zoom).
-     * Cada cambio de valor llama al método zoom().
-     */
-    @FXML
-    private Slider zoom_slider;
-
-    /**
-     * Botón de pin visible sobre el mapa.
-     * Se desplaza hasta la posición del POI seleccionado en la lista.
-     */
+    @FXML private ListView<Activity> map_listview;
+    @FXML private ScrollPane map_scrollpane;
+    @FXML private Slider zoom_slider;
     private MenuButton map_pin;
 
-    // FIX 5 — Eliminadas las variables sin uso:
-    //   · 'mousePosistion' (errata + duplicado de mousePosition)
-    //   · 'pin_info'       (inyectada pero nunca actualizada)
-
-    /** Etiqueta en la barra de estado que muestra las coordenadas del ratón. */
-    @FXML
-    private Label mousePosition;
-    @FXML
-    private SplitPane splitPane;
-    @FXML
-    private MenuButton menuPerfil;
+    @FXML private Label mousePosition;
+    @FXML private SplitPane splitPane;
+    @FXML private MenuButton menuPerfil;
     
- 
+    // --- NUEVAS VARIABLES DEL FXML (TAREA 8) ---
+    @FXML private AreaChart<Number, Number> graficaElevacion;
+    @FXML private NumberAxis ejeXDistancia;
+    @FXML private NumberAxis ejeYAltitud;
 
-    // =========================================================
-    //  MANEJADORES DE ZOOM
-    // =========================================================
-
-    /**
-     * Aumenta el zoom en 0.1 unidades al pulsar el botón "+".
-     *
-     * @param event evento de acción del botón
-     */
     @FXML
     void zoomIn(ActionEvent event) {
         double sliderVal = zoom_slider.getValue();
         zoom_slider.setValue(sliderVal + 0.1);
     }
 
-    /**
-     * Reduce el zoom en 0.1 unidades al pulsar el botón "–".
-     *
-     * @param event evento de acción del botón
-     */
     @FXML
     void zoomOut(ActionEvent event) {
         double sliderVal = zoom_slider.getValue();
         zoom_slider.setValue(sliderVal - 0.1);
     }
 
-    /**
-     * Aplica el factor de escala al {@code zoomGroup}.
-     *
-     * Este método es invocado automáticamente cada vez que cambia el
-     * valor del slider, gracias al listener registrado en {@link #initialize}.
-     *
-     * Truco: guardamos y restauramos los valores de scroll para que el
-     * contenido visible no salte al cambiar la escala.
-     *
-     * @param scaleValue nuevo factor de escala (p. ej. 1.2 → 120 %)
-     */
     private void zoom(double scaleValue) {
-        // Guardamos la posición del scroll antes de escalar
         double scrollH = map_scrollpane.getHvalue();
         double scrollV = map_scrollpane.getVvalue();
-
-        // Aplicamos el zoom escalando el Group en ambos ejes
         zoomGroup.setScaleX(scaleValue);
         zoomGroup.setScaleY(scaleValue);
-
-        // Restauramos la posición del scroll para que el centro visual
-        // permanezca estable durante el zoom
         map_scrollpane.setHvalue(scrollH);
         map_scrollpane.setVvalue(scrollV);
     }
 
-    // =========================================================
-    //  SELECCIÓN EN EL LISTVIEW → CENTRADO EN EL MAPA
-    // =========================================================
-
-    /**
-     * Se ejecuta cuando el usuario hace clic en un elemento del ListView.
-     *
-     * Objetivo: centrar el ScrollPane sobre la posición del POI seleccionado
-     * con una animación suave de 500 ms, y mover el pin al punto.
-     *
-     * Cálculo del scroll
-     * ------------------
-     * El ScrollPane expresa su posición como valores normalizados [0, 1]:
-     *   · hValue = 0 → extremo izquierdo
-     *   · hValue = 1 → extremo derecho
-     *
-     * Para centrar el POI necesitamos:
-     *
-     *   scrollH = (poiX_escalado - viewportAncho / 2)
-     *             ─────────────────────────────────────
-     *             (mapaAncho_escalado - viewportAncho)
-     *
-     * Aplicamos clamp para no salir del rango [0, 1].
-     *
-     * @param event evento de ratón sobre el ListView
-     */
     @FXML
     void listClicked(MouseEvent event) {
-        // Obtenemos el POI seleccionado; si no hay ninguno, salimos
         Activity itemSelected = map_listview.getSelectionModel().getSelectedItem();
-
-        if (itemSelected == null) {
-            return;
-        }
-
+        if (itemSelected == null) return;
         dibujarActividad(itemSelected);
-
     }
 
-    // =========================================================
-    //  CONSTRUCCIÓN DEL MAPA
-    // =========================================================
-
-    /**
-     * Carga una imagen y construye la jerarquía de nodos del mapa.
-     *
-     * Este método puede llamarse varias veces (p. ej. al cambiar el mapa),
-     * ya que sustituye completamente el contenido del ScrollPane.
-     *
-     * @param imgFile fichero de imagen a cargar como fondo del mapa
-     */
     private void buildMap(File imgFile) {
-        // Comprobación defensiva: si el fichero no existe mostramos un aviso
         if (!imgFile.exists()) {
-            map_scrollpane.setContent(
-                new Label("Imagen no encontrada: " + imgFile.getPath()));
+            map_scrollpane.setContent(new Label("Imagen no encontrada: " + imgFile.getPath()));
             return;
         }
 
-        // Cargamos la imagen y obtenemos sus dimensiones reales en píxeles
         Image img = new Image(imgFile.toURI().toString());
         double W = img.getWidth();
         double H = img.getHeight();
 
-        // ── mapPane: lienzo del mapa ───────────────────────────────────
-        // Usamos un Pane (y no un Group) para poder posicionar los nodos
-        // hijos con coordenadas absolutas (setLayoutX / setLayoutY).
         mapPane = new Pane();
-        mapPane.setPrefSize(W, H); // tamaño preferido = tamaño de la imagen
-        mapPane.setMinSize(W, H);  // impedimos que el layout lo encoja
-        mapPane.setMaxSize(W, H);  // impedimos que el layout lo agrande
+        mapPane.setPrefSize(W, H); 
+        mapPane.setMinSize(W, H);  
+        mapPane.setMaxSize(W, H);  
 
-        // Añadimos la imagen como fondo del Pane
         ImageView iv = new ImageView(img);
         iv.setFitWidth(W);
         iv.setFitHeight(H);
         mapPane.getChildren().add(iv);
 
-        // ── Manejador de clics sobre el mapa ──────────────────────────
-        // Gestionamos el clic derecho (menú contextual) y el clic izquierdo
-        // en modo inserción (FIX 2).
         mapPane.setOnMouseClicked(e -> {
             if (e.getButton() == MouseButton.SECONDARY) {
-                // Clic derecho → mostrar menú contextual
                 onMapRightClick(e.getX(), e.getY());
-
             } else if (e.getButton() == MouseButton.PRIMARY && insertionMode) {
-                // FIX 2: clic izquierdo en modo inserción → añadir POI y desactivar modo
                 insertionMode = false;
-                mapPane.setStyle(""); // Restauramos el cursor normal
+                mapPane.setStyle(""); 
                 addPoi(e.getX(), e.getY());
             }
         });
 
-        // ── Jerarquía de Groups para el zoom ──────────────────────────
-        // contentGroup es el nodo raíz que recibe el ScrollPane.
-        // zoomGroup es el que se escala; anidar un Group dentro de otro
-        // evita que el ScrollPane reajuste su contenido durante el escalado.
         zoomGroup = new Group();
         Group contentGroup = new Group();
         zoomGroup.getChildren().add(mapPane);
         contentGroup.getChildren().add(zoomGroup);
 
-        // Aplicamos el zoom actual (valor actual del slider)
         double zoom = zoom_slider.getValue();
         zoomGroup.setScaleX(zoom);
         zoomGroup.setScaleY(zoom);
 
-        // Asignamos el contentGroup como contenido del ScrollPane
         map_scrollpane.setContent(contentGroup);
-
     }
 
-    // =========================================================
-    //  MENÚ CONTEXTUAL (clic derecho sobre el mapa)
-    // =========================================================
-
-    /**
-     * Muestra el menú contextual reutilizable en la posición del clic.
-     *
-     * Las acciones de los MenuItem se actualizan con las coordenadas
-     * del clic actual antes de mostrar el menú.
-     *
-     * @param x coordenada X del clic en el sistema local del mapPane
-     * @param y coordenada Y del clic en el sistema local del mapPane
-     */
     private void onMapRightClick(double x, double y) {
-        // FIX 6: cerramos el menú si ya estaba visible (evita instancias flotantes)
         mapContextMenu.hide();
-
-        // Actualizamos las acciones de los items con las coordenadas actuales.
-        // Usamos variables final para que el lambda pueda capturarlas.
         final double clickX = x;
         final double clickY = y;
         mapContextMenu.getItems().get(0).setOnAction(e -> addPoi(clickX, clickY));
         mapContextMenu.getItems().get(1).setOnAction(e -> addCircle(clickX, clickY));
-
-        // Mostramos el menú en coordenadas de pantalla
         mapContextMenu.show(
             mapPane.getScene().getWindow(),
             mapPane.localToScreen(x, y).getX(),
@@ -370,51 +167,24 @@ public class FXMLDocumentController implements Initializable {
         );
     }
 
-    // =========================================================
-    //  INICIALIZACIÓN DEL CONTROLADOR
-    // =========================================================
-
-    /**
-     * Método llamado automáticamente por el FXMLLoader tras inyectar
-     * todos los elementos {@code @FXML}.
-     *
-     * Aquí configuramos:
-     *  - El slider de zoom y su listener.
-     *  - El ContextMenu reutilizable (FIX 6).
-     *  - La CellFactory del ListView (FIX 4).
-     *  - La carga del mapa inicial.
-     *
-     * @param url  URL del documento FXML (no usado aquí)
-     * @param rb   paquete de recursos de internacionalización (no usado aquí)
-     */
     @Override
     public void initialize(URL url, ResourceBundle rb) {
+        zoom_slider.setMin(0.5);   
+        zoom_slider.setMax(1.5);   
+        zoom_slider.setValue(1.0); 
 
-        // ── Configuración del slider de zoom ──────────────────────────
-        zoom_slider.setMin(0.5);   // zoom mínimo: 50 %
-        zoom_slider.setMax(1.5);   // zoom máximo: 150 %
-        zoom_slider.setValue(1.0); // valor inicial: 100 %
-
-        // Listener que invoca zoom() cada vez que el slider cambia de valor.
-        // Usamos una expresión lambda en lugar de una clase anónima por brevedad.
         zoom_slider.valueProperty().addListener(
             (observable, oldVal, newVal) -> zoom((Double) newVal)
         );
 
-        // Los items se crean aquí sin acción; las acciones se asignan
-        // en onMapRightClick() con las coordenadas correctas de cada clic.
         MenuItem miText   = new MenuItem("📝 Añadir texto");
         MenuItem miCircle = new MenuItem("⭕ Añadir círculo");
         mapContextMenu = new ContextMenu(miText, miCircle);
 
-               //  setCellFactory() define cómo se renderiza cada celda
-        //  de forma independiente al modelo Poi.
-        //  Aquí mostramos "CÓDIGO – Nombre" en cada fila.
         map_listview.setCellFactory(listView -> new ListCell<Activity>() {
             @Override
             protected void updateItem(Activity activity, boolean empty) {
                 super.updateItem(activity, empty);
-
                 if (empty || activity == null) {
                     setText(null);
                     setGraphic(null);
@@ -426,15 +196,12 @@ public class FXMLDocumentController implements Initializable {
             }
         });
 
-        // ── Carga del mapa inicial ─────────────────────────────────────
-        // El fichero se busca relativo al directorio de trabajo del proyecto.
         buildMap(new File("maps/upv.jpg"));
         
         app = SportActivityApp.getInstance();
         cargarActividadesUsuario();
 
         User user = app.getCurrentUser();
-
         if (user != null) {
             welcomeLabel.setText("Bienvenido, " + user.getNickName());
             cargarAvatarUsuario();
@@ -442,23 +209,8 @@ public class FXMLDocumentController implements Initializable {
             welcomeLabel.setText("Bienvenido");
             cargarAvatarUsuario();
         }
-        
     }
 
-    // =========================================================
-    //  INDICADOR DE POSICIÓN DEL RATÓN
-    // =========================================================
-
-    /**
-     * Actualiza la etiqueta {@code mousePosition} con las coordenadas
-     * actuales del ratón, tanto en el sistema de la escena como en el
-     * sistema local del nodo sobre el que se mueve.
-     *
-     * Útil para depuración y para que los alumnos comprendan la diferencia
-     * entre coordenadas de escena y coordenadas locales.
-     *
-     * @param event evento de movimiento del ratón
-     */
     @FXML
     private void showPosition(MouseEvent event) {
         mousePosition.setText(
@@ -469,72 +221,33 @@ public class FXMLDocumentController implements Initializable {
         );
     }
 
-    // =========================================================
-    //  DIÁLOGO "ACERCA DE"
-    // =========================================================
-
-    /**
-     * Muestra un diálogo informativo con datos de la asignatura.
-     *
-     * Nota: accedemos al Stage del diálogo para poder personalizar
-     * su icono, ya que Alert no expone directamente esa propiedad.
-     *
-     * @param event evento de acción del menú
-     */
     @FXML
     private void about(ActionEvent event) {
         Alert mensaje = new Alert(Alert.AlertType.INFORMATION);
-
-        // Personalizamos el icono de la ventana del diálogo
         Stage dialogStage = (Stage) mensaje.getDialogPane().getScene().getWindow();
-        dialogStage.getIcons().add(
-            new Image(getClass().getResourceAsStream("/resources/logo.png"))
-        );
-
+        dialogStage.getIcons().add(new Image(getClass().getResourceAsStream("/resources/logo.png")));
         mensaje.setTitle("Acerca de");
         mensaje.setHeaderText("IPC - 2026");
-        mensaje.showAndWait(); // Bloquea hasta que el usuario cierra el diálogo
+        mensaje.showAndWait(); 
     }
 
-    // =========================================================
-    //  AÑADIR UN POI (texto) AL MAPA
-    // =========================================================
-
-    /**
-     * Muestra un diálogo para introducir el nombre del nuevo POI,
-     * lo añade al ListView y dibuja su etiqueta sobre el mapa.
-     *
-     * @param x coordenada X del clic en el sistema local del mapPane
-     * @param y coordenada Y del clic en el sistema local del mapPane
-     */
     private void addPoi(double x, double y) {
-
-        // ── Construcción del diálogo personalizado ────────────────────
         Dialog<Poi> poiDialog = new Dialog<>();
         poiDialog.setTitle("Nuevo POI");
         poiDialog.setHeaderText("Introduce un nuevo POI");
 
-        // Personalizamos el icono de la ventana del diálogo
         Stage dialogStage = (Stage) poiDialog.getDialogPane().getScene().getWindow();
-        dialogStage.getIcons().add(
-            new Image(getClass().getResourceAsStream("/resources/logo.png"))
-        );
+        dialogStage.getIcons().add(new Image(getClass().getResourceAsStream("/resources/logo.png")));
 
-        // Botones del diálogo: Aceptar y Cancelar
         ButtonType okButton = new ButtonType("Aceptar", ButtonBar.ButtonData.OK_DONE);
         poiDialog.getDialogPane().getButtonTypes().addAll(okButton, ButtonType.CANCEL);
 
-        // Campo de texto para el nombre del POI
         TextField nameField = new TextField();
         nameField.setPromptText("Nombre del POI");
 
-        // Layout del contenido del diálogo (VBox con espaciado de 10 px)
         VBox vbox = new VBox(10, new Label("Nombre:"), nameField);
         poiDialog.getDialogPane().setContent(vbox);
 
-        // ResultConverter: transforma la selección del botón en un objeto Poi.
-        // FIX 1: ya no usamos coordenadas provisionales (0,0); pasamos (x,y)
-        // directamente al constructor para que el modelo sea coherente desde el inicio.
         poiDialog.setResultConverter(dialogButton -> {
             if (dialogButton == okButton) {
                 return new Poi(nameField.getText().trim(), x, y);
@@ -542,18 +255,10 @@ public class FXMLDocumentController implements Initializable {
             return null;
         });
 
-        // Mostramos el diálogo y esperamos la respuesta del usuario
         Optional<Poi> result = poiDialog.showAndWait();
-
         if (result.isPresent()) {
             Poi poi = result.get();
-
-            // FIX 1: confirmamos la posición como Point2D para compatibilidad
-            // con getPosition(), usando las mismas coordenadas (x, y).
             poi.setPosition(new Point2D(x, y));
-
-            // FIX 1: usamos (x, y) tanto para el modelo como para el Text,
-            // garantizando que la etiqueta aparezca exactamente donde se hizo clic.
             Text text = new Text(poi.getCode());
             text.setX(x);
             text.setY(y);
@@ -561,57 +266,27 @@ public class FXMLDocumentController implements Initializable {
         }
     }
 
-    // =========================================================
-    //  CAMBIAR EL MAPA (selector de fichero)
-    // =========================================================
-
-    /**
-     * Abre un selector de fichero para que el usuario elija una imagen
-     * diferente como mapa y reconstruye toda la vista.
-     *
-     * FIX 3: se comprueba que imgFile no sea null antes de usarlo,
-     * evitando NullPointerException cuando el usuario cierra el FileChooser
-     * sin seleccionar ningún fichero.
-     *
-     * @param event evento de acción del menú
-     * @throws IOException si hay un problema al obtener la ruta canónica
-     */
     @FXML
     private void cambiarMapa(ActionEvent event) throws IOException {
         FileChooser fc = new FileChooser();
-        fc.setInitialDirectory(new File(".")); // Empezamos en el directorio del proyecto
+        fc.setInitialDirectory(new File(".")); 
 
         File imgFile = fc.showOpenDialog(zoom_slider.getScene().getWindow());
-
-        // FIX 3: showOpenDialog() devuelve null si el usuario cancela la selección
         if (imgFile != null) {
             System.out.println("Mapa seleccionado: " + imgFile.getCanonicalPath());
-            buildMap(imgFile); // Reconstruimos la vista con la nueva imagen
-            map_listview.getItems().clear(); // Borramos los datos del mapa anterior
+            buildMap(imgFile); 
+            map_listview.getItems().clear(); // Borra las rutas de la lista
+            
+            // ¡NUEVO! Limpiamos la gráfica al cambiar el mapa a mano
+            graficaElevacion.getData().clear(); 
         }
     }
 
-    // =========================================================
-    //  AÑADIR UN CÍRCULO AL MAPA
-    // =========================================================
-
-    /**
-     * Dibuja un círculo rojo de radio 10 px en la posición indicada.
-     *
-     * Ejemplo sencillo de cómo añadir formas vectoriales (Shape) sobre el mapa.
-     * Los alumnos pueden extenderlo para:
-     *  - Elegir color dinámicamente.
-     *  - Asociar información al círculo (tooltip, popup, etc.).
-     *  - Permitir moverlo con arrastrar y soltar (drag and drop).
-     *
-     * @param x coordenada X en el sistema local del mapPane
-     * @param y coordenada Y en el sistema local del mapPane
-     */
     private void addCircle(double x, double y) {
-        Circle circle = new Circle(10, Color.RED); // radio = 10 px, color = rojo
+        Circle circle = new Circle(10, Color.RED); 
         circle.setCenterX(x);
         circle.setCenterY(y);
-        mapPane.getChildren().add(circle); // Se añade sobre el mapa como cualquier nodo
+        mapPane.getChildren().add(circle); 
     }
 
     @FXML
@@ -632,12 +307,8 @@ public class FXMLDocumentController implements Initializable {
     @FXML
     private void logout(ActionEvent event) {
         try {
-            // Cerrar sesión
             SportActivityApp.getInstance().logout();
-
-            // Cargar la pantalla de login
             SceneManager.loadScene("/login/Login.fxml");
-            
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -645,7 +316,6 @@ public class FXMLDocumentController implements Initializable {
     
     private void cargarAvatarUsuario() {
         User user = app.getCurrentUser();
-        
         if (user == null) {
             menuPerfil.setText("Perfil");
             menuPerfil.setGraphic(null);
@@ -653,11 +323,9 @@ public class FXMLDocumentController implements Initializable {
         }
         
         Image image = user.getAvatar();
-        
         if (image == null) {
             image = DatosCompartidos.avatarElegido;
         }
-        
         if (image == null) {
             menuPerfil.setText("Perfil");
             menuPerfil.setGraphic(null);
@@ -681,23 +349,15 @@ public class FXMLDocumentController implements Initializable {
         try {
             FileChooser fc = new FileChooser();
             fc.setTitle("Seleccionar fichero GPX");
-            fc.getExtensionFilters().add(
-                new FileChooser.ExtensionFilter("Ficheros GPX", "*.gpx")
-            );
+            fc.getExtensionFilters().add(new FileChooser.ExtensionFilter("Ficheros GPX", "*.gpx"));
 
             File gpxFile = fc.showOpenDialog(map_scrollpane.getScene().getWindow());
+            if (gpxFile == null) return;
 
-            if (gpxFile == null) {
-                return;
-            }
-
-            // 1. Importas la actividad
             Activity activity = app.importActivity(gpxFile);
-            
             map_listview.getItems().add(activity);
             map_listview.getSelectionModel().select(activity);
             
-            // 2. La dibujas en el mapa (esto ya lo tenías)
             dibujarActividad(activity);
             
         } catch (Exception e) {
@@ -710,8 +370,42 @@ public class FXMLDocumentController implements Initializable {
         }
     }
     
-    
     private void dibujarActividad(Activity activity) {
+        // ==========================================
+        // 1. DIBUJAR LA GRÁFICA DE ELEVACIÓN PRIMERO
+        // ==========================================
+        graficaElevacion.getData().clear(); 
+        
+        // ¡CORRECCIÓN! Forzamos a recalcular los ejes para que la montaña cambie de forma
+        ejeXDistancia.setAutoRanging(true);
+        ejeYAltitud.setAutoRanging(true);
+        
+        XYChart.Series<Number, Number> series = new XYChart.Series<>();
+
+        double distanciaAcumuladaMetros = 0.0;
+        List<TrackPoint> puntos = activity.getTrackPoints();
+        
+        // ¡NUEVO! Lista para guardar los kilómetros de cada punto (necesaria para Tarea 11)
+        java.util.List<Double> distanciasKm = new java.util.ArrayList<>();
+
+        if (puntos != null && !puntos.isEmpty()) {
+            TrackPoint puntoAnterior = puntos.get(0);
+            
+            for (TrackPoint puntoActual : puntos) {
+                distanciaAcumuladaMetros += puntoAnterior.distanceTo(puntoActual);
+                double kmActuales = distanciaAcumuladaMetros / 1000.0;
+                
+                series.getData().add(new XYChart.Data<>(kmActuales, puntoActual.getElevation()));
+                distanciasKm.add(kmActuales); // Guardamos la correspondencia de km
+                
+                puntoAnterior = puntoActual;
+            }
+        }
+        graficaElevacion.getData().add(series);
+
+        // ==========================================
+        // 2. DIBUJAR LA RUTA EN EL MAPA VISUAL (TAREA 12)
+        // ==========================================
         MapRegion region = activity.getSuggestedMap();
 
         if (region == null) {
@@ -719,61 +413,134 @@ public class FXMLDocumentController implements Initializable {
             return;
         }
 
-        // 1. Carga el mapa
+        // Carga el mapa
         buildMap(new File(region.getImagePath()));
-
-        // 2. Cargamos la imagen para obtener sus dimensiones (Esto es lo que tú tenías)
         Image imagenMapa = new Image(new File(region.getImagePath()).toURI().toString());
 
-        // 3. LIMPIEZA: Para que no se acumulen rutas de intentos anteriores
-        mapPane.getChildren().removeIf(node -> node instanceof Polyline || node instanceof Circle);
+        // ¡ACTUALIZADO! Limpieza de líneas anteriores (añadimos javafx.scene.shape.Line)
+        mapPane.getChildren().removeIf(node -> node instanceof Polyline || node instanceof Circle || node instanceof javafx.scene.shape.Line);
 
-        // 4. Proyección con las dimensiones de la imagen
-        MapProjection projection = new MapProjection(
-            region,
-            imagenMapa.getWidth(),
-            imagenMapa.getHeight()
-        );
+        // Proyección
+        MapProjection projection = new MapProjection(region, imagenMapa.getWidth(), imagenMapa.getHeight());
 
-        // 5. La línea de la ruta
-        Polyline route = new Polyline();
-        route.setStroke(Color.BLUE);
-        route.setStrokeWidth(3);
-        // Asegúrate de haber puesto el import de StrokeLineJoin
-        route.setStrokeLineJoin(StrokeLineJoin.ROUND); 
+        // --- MAPA DE CALOR (TAREA 12) ---
+        
+        // 1. Buscamos la velocidad máxima y mínima para crear nuestra escala
+        double minSpeed = Double.MAX_VALUE;
+        double maxSpeed = Double.MIN_VALUE;
 
-        for (TrackPoint tp : activity.getTrackPoints()) {
-            Point2D p = projection.project(tp);
-            route.getPoints().addAll(p.getX(), p.getY());
+        for (int i = 0; i < puntos.size() - 1; i++) {
+            double velocidadSegmento = puntos.get(i).speedTo(puntos.get(i+1));
+            if (velocidadSegmento < minSpeed) minSpeed = velocidadSegmento;
+            if (velocidadSegmento > maxSpeed) maxSpeed = velocidadSegmento;
         }
 
-        // 6. Puntos de inicio y fin
+        // Evitamos división por cero si la ruta es totalmente plana o simulada
+        if (maxSpeed == minSpeed) maxSpeed = minSpeed + 1.0;
+
+        // 2. Dibujamos cada pequeño segmento con su color
+        for (int i = 0; i < puntos.size() - 1; i++) {
+            TrackPoint tp1 = puntos.get(i);
+            TrackPoint tp2 = puntos.get(i+1);
+
+            Point2D p1 = projection.project(tp1);
+            Point2D p2 = projection.project(tp2);
+
+            javafx.scene.shape.Line segmento = new javafx.scene.shape.Line(p1.getX(), p1.getY(), p2.getX(), p2.getY());
+            segmento.setStrokeWidth(4); // Un poco más grueso para que se vea bien el color
+            segmento.setStrokeLineCap(javafx.scene.shape.StrokeLineCap.ROUND);
+
+            double velocidad = tp1.speedTo(tp2);
+            // Calculamos en qué punto de la escala (de 0.0 a 1.0) está esta velocidad
+            double normalizado = (velocidad - minSpeed) / (maxSpeed - minSpeed);
+
+            // Interpolamos: 0.0 (lento) será ROJO, 1.0 (rápido) será VERDE
+            Color colorTramo = Color.RED.interpolate(Color.GREEN, normalizado);
+            segmento.setStroke(colorTramo);
+
+            mapPane.getChildren().add(segmento);
+        }
+
+        // --- FIN MAPA DE CALOR ---
+
         Point2D pInicio = projection.project(activity.getStartPoint());
         Point2D pFin = projection.project(activity.getEndPoint());
 
         Circle cInicio = new Circle(pInicio.getX(), pInicio.getY(), 7, Color.GREEN);
         Circle cFin = new Circle(pFin.getX(), pFin.getY(), 7, Color.RED);
-
-        // 7. Añadir todo al panel
-        mapPane.getChildren().addAll(route, cInicio, cFin);
         
-        // 1. Calculamos el centro de la actividad en píxeles
+        // ==========================================
+        // 3. TAREA 11: INTERACTIVIDAD GRÁFICA -> MAPA
+        // ==========================================
+        // Creamos el "puntero" que se moverá por la ruta persiguiendo al ratón
+        Circle marcadorInteractivo = new Circle(0, 0, 8, Color.ORANGE);
+        marcadorInteractivo.setStroke(Color.WHITE);
+        marcadorInteractivo.setStrokeWidth(2);
+        marcadorInteractivo.setVisible(false); // Oculto hasta que el ratón entre en la gráfica
+
+        // Añadimos los círculos interactivos y de inicio/fin al mapa
+        mapPane.getChildren().addAll(cInicio, cFin, marcadorInteractivo);
+        
+        // ==========================================
+        // 3. TAREA 11: INTERACTIVIDAD GRÁFICA -> MAPA
+        // ==========================================
+        // Creamos el "puntero" que se moverá por la ruta persiguiendo al ratón
+        Circle marcadorInteractivo = new Circle(0, 0, 8, Color.ORANGE);
+        marcadorInteractivo.setStroke(Color.WHITE);
+        marcadorInteractivo.setStrokeWidth(2);
+        marcadorInteractivo.setVisible(false); // Oculto hasta que el ratón entre en la gráfica
+
+        // Añadimos todo al panel del mapa
+        mapPane.getChildren().addAll(route, cInicio, cFin, marcadorInteractivo);
+        
+        // Evento: Mover el ratón por la gráfica
+        graficaElevacion.setOnMouseMoved(event -> {
+            // Convertimos la posición del ratón en la pantalla a Kilómetros (Eje X)
+            double ratonX = event.getX();
+            double xEnEjeLocal = ejeXDistancia.sceneToLocal(graficaElevacion.localToScene(ratonX, 0)).getX();
+            Number kmSeleccionado = ejeXDistancia.getValueForDisplay(xEnEjeLocal);
+
+            if (kmSeleccionado != null && !puntos.isEmpty()) {
+                double targetKm = kmSeleccionado.doubleValue();
+                
+                // Buscamos cuál es el TrackPoint más cercano a los kilómetros apuntados por el ratón
+                int indiceMasCercano = 0;
+                double diferenciaMinima = Double.MAX_VALUE;
+                
+                for (int i = 0; i < distanciasKm.size(); i++) {
+                    double diferencia = Math.abs(distanciasKm.get(i) - targetKm);
+                    if (diferencia < diferenciaMinima) {
+                        diferenciaMinima = diferencia;
+                        indiceMasCercano = i;
+                    }
+                }
+                
+                // Traducimos el punto GPS exacto a píxeles y movemos nuestro círculo naranja ahí
+                TrackPoint tpCercano = puntos.get(indiceMasCercano);
+                Point2D pixel = projection.project(tpCercano);
+                marcadorInteractivo.setCenterX(pixel.getX());
+                marcadorInteractivo.setCenterY(pixel.getY());
+                marcadorInteractivo.setVisible(true);
+            }
+        });
+
+        // Evento: Cuando sacas el ratón de la gráfica, el círculo naranja desaparece
+        graficaElevacion.setOnMouseExited(event -> {
+            marcadorInteractivo.setVisible(false);
+        });
+
+        // ==========================================
+        // 4. CENTRAR LA VISTA DEL SCROLLPANE
+        // ==========================================
         double centroX = (pInicio.getX() + pFin.getX()) / 2;
         double centroY = (pInicio.getY() + pFin.getY()) / 2;
-
-        // 2. Ajustamos la posición del ScrollPane (valores entre 0 y 1)
-        // Dividimos la coordenada del punto entre el ancho total de la imagen
-        double hValue = centroX / imagenMapa.getWidth();
-        double vValue = centroY / imagenMapa.getHeight();
-
-        map_scrollpane.setHvalue(hValue);
-        map_scrollpane.setVvalue(vValue);
+        map_scrollpane.setHvalue(centroX / imagenMapa.getWidth());
+        map_scrollpane.setVvalue(centroY / imagenMapa.getHeight());
     }
     
     @FXML
     private void abrirResumenMensual(ActionEvent event) {
         try {
-            // Usamos el SceneManager que ya tienes en el proyecto
             SceneManager.loadScene("/mapademo/ResumenMensual.fxml");
         } catch (Exception e) {
             e.printStackTrace();
@@ -784,11 +551,9 @@ public class FXMLDocumentController implements Initializable {
     private void cargarActividadesUsuario() {
         try {
             map_listview.getItems().clear();
-
             for (Activity activity : app.getUserActivities()) {
                 map_listview.getItems().add(activity);
             }
-
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -797,7 +562,6 @@ public class FXMLDocumentController implements Initializable {
     @FXML
     private void verEstadisticasActividad(ActionEvent event) {
         Activity activity = map_listview.getSelectionModel().getSelectedItem();
-
         if (activity == null) {
             Alert alert = new Alert(Alert.AlertType.WARNING);
             alert.setTitle("Sin actividad seleccionada");
@@ -806,7 +570,6 @@ public class FXMLDocumentController implements Initializable {
             alert.showAndWait();
             return;
         }
-
         abrirVentanaEstadisticas(activity);
     }
     
@@ -814,7 +577,6 @@ public class FXMLDocumentController implements Initializable {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/mapademo/Estadisticas.fxml"));
             Parent root = loader.load();
-
             EstadisticasController controller = loader.getController();
             controller.setActividad(activity);
 
@@ -822,10 +584,8 @@ public class FXMLDocumentController implements Initializable {
             stage.setTitle("Estadísticas del Entrenamiento");
             stage.setScene(new Scene(root));
             stage.show();
-
         } catch (Exception e) {
             e.printStackTrace();
-
             Alert alert = new Alert(Alert.AlertType.ERROR);
             alert.setTitle("Error");
             alert.setHeaderText("No se pudieron abrir las estadísticas");
@@ -833,5 +593,4 @@ public class FXMLDocumentController implements Initializable {
             alert.showAndWait();
         }
     }
-
 }
