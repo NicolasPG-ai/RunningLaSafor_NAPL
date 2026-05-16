@@ -54,6 +54,10 @@ import javafx.scene.Scene;
 import javafx.scene.shape.Polyline;
 import upv.ipc.sportlib.*;
 import javafx.scene.shape.StrokeLineJoin;
+import java.util.Arrays;
+import upv.ipc.sportlib.Annotation;
+import upv.ipc.sportlib.AnnotationType;
+import upv.ipc.sportlib.GeoPoint;
 
 // --- NUEVOS IMPORTS PARA LA GRÁFICA (TAREA 8) ---
 import javafx.scene.chart.AreaChart;
@@ -66,6 +70,8 @@ public class FXMLDocumentController implements Initializable {
     private Pane mapPane;
     private ContextMenu mapContextMenu;
     private boolean insertionMode = false;
+    private Activity actividadSeleccionada;
+    private MapProjection proyeccionActual;
     
     @FXML private Label welcomeLabel;
     private SportActivityApp app;
@@ -155,11 +161,24 @@ public class FXMLDocumentController implements Initializable {
     }
 
     private void onMapRightClick(double x, double y) {
+        if (actividadSeleccionada == null || proyeccionActual == null) {
+            Alert alert = new Alert(Alert.AlertType.WARNING);
+            alert.setTitle("Sin actividad seleccionada");
+            alert.setHeaderText("Selecciona una actividad");
+            alert.setContentText("Primero selecciona una actividad para poder añadir anotaciones.");
+            alert.showAndWait();
+            return;
+        }
+
         mapContextMenu.hide();
+
         final double clickX = x;
         final double clickY = y;
-        mapContextMenu.getItems().get(0).setOnAction(e -> addPoi(clickX, clickY));
-        mapContextMenu.getItems().get(1).setOnAction(e -> addCircle(clickX, clickY));
+
+        mapContextMenu.getItems().get(0).setOnAction(e -> addAnnotationPoint(clickX, clickY));
+        mapContextMenu.getItems().get(1).setOnAction(e -> addAnnotationText(clickX, clickY));
+        mapContextMenu.getItems().get(2).setOnAction(e -> addAnnotationCircle(clickX, clickY));
+
         mapContextMenu.show(
             mapPane.getScene().getWindow(),
             mapPane.localToScreen(x, y).getX(),
@@ -177,9 +196,11 @@ public class FXMLDocumentController implements Initializable {
             (observable, oldVal, newVal) -> zoom((Double) newVal)
         );
 
+        MenuItem miPoint  = new MenuItem("📍 Añadir punto");
         MenuItem miText   = new MenuItem("📝 Añadir texto");
         MenuItem miCircle = new MenuItem("⭕ Añadir círculo");
-        mapContextMenu = new ContextMenu(miText, miCircle);
+
+        mapContextMenu = new ContextMenu(miPoint, miText, miCircle);    
 
         map_listview.setCellFactory(listView -> new ListCell<Activity>() {
             @Override
@@ -376,6 +397,8 @@ public class FXMLDocumentController implements Initializable {
         // ==========================================
         graficaElevacion.getData().clear(); 
         
+        actividadSeleccionada = activity;
+        
         // ¡CORRECCIÓN! Forzamos a recalcular los ejes para que la montaña cambie de forma
         ejeXDistancia.setAutoRanging(true);
         ejeYAltitud.setAutoRanging(true);
@@ -422,11 +445,11 @@ public class FXMLDocumentController implements Initializable {
         Image imagenMapa = new Image(new File(region.getImagePath()).toURI().toString());
 
         // Limpieza de líneas anteriores (Polyline del código viejo, Circle, y Line del nuevo mapa de calor)
-        mapPane.getChildren().removeIf(node -> node instanceof Polyline || node instanceof Circle || node instanceof javafx.scene.shape.Line);
+        mapPane.getChildren().removeIf(node -> node instanceof Text || node instanceof Circle || node instanceof javafx.scene.shape.Line);
 
         // Proyección
         MapProjection projection = new MapProjection(region, imagenMapa.getWidth(), imagenMapa.getHeight());
-
+        proyeccionActual = projection;
         // --- INICIO CÓDIGO MAPA DE CALOR ---
         
         // 1. Buscamos la velocidad máxima y mínima para crear nuestra escala
@@ -487,6 +510,7 @@ public class FXMLDocumentController implements Initializable {
 
         // Añadimos las chinchetas y el marcador al mapa (las líneas ya se añadieron en el bucle)
         mapPane.getChildren().addAll(cInicio, cFin, marcadorInteractivo);
+        pintarAnotaciones(activity, projection);
         
         // Evento: Mover el ratón por la gráfica
         graficaElevacion.setOnMouseMoved(event -> {
@@ -586,6 +610,86 @@ public class FXMLDocumentController implements Initializable {
             alert.setHeaderText("No se pudieron abrir las estadísticas");
             alert.setContentText(e.getMessage());
             alert.showAndWait();
+        }
+    }
+    
+    private void addAnnotationPoint(double x, double y) {
+        addPoi(x, y);
+
+        try {
+            GeoPoint punto = proyeccionActual.unproject(x, y);
+
+            Annotation annotation = new Annotation(
+                AnnotationType.POINT,
+                "",
+                "#34A853",
+                2.0,
+                Arrays.asList(punto)
+            );
+            app.addAnnotation(actividadSeleccionada, annotation);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void addAnnotationText(double x, double y) {
+        addPoi(x, y);
+    }
+
+    private void addAnnotationCircle(double x, double y) {
+        addCircle(x, y);
+        
+        try {
+            GeoPoint centro = proyeccionActual.unproject(x, y);
+
+            Annotation annotation = new Annotation(
+                AnnotationType.CIRCLE,
+                "",
+                "#EA4335",
+                2.0,
+                Arrays.asList(centro)
+            );
+
+            app.addAnnotation(actividadSeleccionada, annotation);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+    
+    private void pintarAnotaciones(Activity activity, MapProjection projection) {
+        if (activity == null || activity.getAnnotations() == null) {
+            return;
+        }
+
+        for (Annotation annotation : activity.getAnnotations()) {
+            if (annotation.getGeoPoints() == null || annotation.getGeoPoints().isEmpty()) {
+                continue;
+            }
+
+            GeoPoint geo = annotation.getGeoPoints().get(0);
+            Point2D pixel = projection.project(geo);
+
+            if (annotation.getType() == AnnotationType.POINT) {
+                Circle punto = new Circle(pixel.getX(), pixel.getY(), 6);
+                punto.setFill(Color.DODGERBLUE);
+                punto.setStroke(Color.WHITE);
+                punto.setStrokeWidth(2);
+                mapPane.getChildren().add(punto);
+            }
+
+            if (annotation.getType() == AnnotationType.CIRCLE) {
+                Circle circulo = new Circle(pixel.getX(), pixel.getY(), 25);
+                circulo.setFill(Color.TRANSPARENT);
+                circulo.setStroke(Color.RED);
+                circulo.setStrokeWidth(3);
+                mapPane.getChildren().add(circulo);
+            }
+
+            if (annotation.getType() == AnnotationType.TEXT) {
+                Text texto = new Text(pixel.getX(), pixel.getY(), annotation.getText());
+                texto.setFill(Color.BLACK);
+                mapPane.getChildren().add(texto);
+            }
         }
     }
 }
