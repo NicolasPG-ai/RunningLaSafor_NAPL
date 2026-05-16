@@ -12,7 +12,7 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="500.0" prefWidth="700.0" style="-fx-background-color: #F0F2F5;" xmlns="http://javafx.com/javafx/22" xmlns:fx="http://javafx.com/fxml/1" fx:controller="mapademo.ResumenMensualController">
+<AnchorPane prefHeight="500.0" prefWidth="700.0" style="-fx-background-color: #F0F2F5;" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="mapademo.ResumenMensualController">
    <children>
       <VBox layoutX="40.0" layoutY="30.0" spacing="30.0" AnchorPane.leftAnchor="40.0" AnchorPane.rightAnchor="40.0" AnchorPane.topAnchor="30.0">
          <children>
@@ -25,7 +25,7 @@
                               <Font name="System Bold" size="28.0" />
                            </font>
                         </Label>
-                        <Label text="Consulta tus logros acumulados" textFill="#666666" />
+                        <Label text="Consulta tus estadísticas acumuladas del mes seleccionado." textFill="#666666" />
                      </children>
                   </VBox>
                   <HBox alignment="CENTER_RIGHT" prefHeight="40.0" prefWidth="320.0" spacing="10.0">
@@ -45,6 +45,7 @@
               <rowConstraints>
                 <RowConstraints minHeight="10.0" prefHeight="130.0" vgrow="SOMETIMES" />
                 <RowConstraints minHeight="10.0" prefHeight="130.0" vgrow="SOMETIMES" />
+                  <RowConstraints minHeight="10.0" prefHeight="130.0" vgrow="SOMETIMES" />
               </rowConstraints>
                <children>
                   
@@ -53,7 +54,7 @@
                         <Label text="DISTANCIA TOTAL" textFill="#999999">
                            <font><Font name="System Bold" size="12.0" /></font>
                         </Label>
-                        <Label fx:id="lblDistanciaTotal" text="0.00 km" textFill="#1a73e8">
+                        <Label fx:id="lblDistanciaTotal" text="0.00 km" textFill="#4285f4">
                            <font><Font name="System Bold" size="32.0" /></font>
                         </Label>
                      </children>
@@ -64,7 +65,7 @@
                         <Label text="TIEMPO ACUMULADO" textFill="#999999">
                            <font><Font name="System Bold" size="12.0" /></font>
                         </Label>
-                        <Label fx:id="lblTiempoTotal" text="00:00:00" textFill="#1a73e8">
+                        <Label fx:id="lblTiempoTotal" text="00:00:00" textFill="#7e57c2">
                            <font><Font name="System Bold" size="32.0" /></font>
                         </Label>
                      </children>
@@ -75,7 +76,7 @@
                         <Label text="SESIONES REALIZADAS" textFill="#999999">
                            <font><Font name="System Bold" size="12.0" /></font>
                         </Label>
-                        <Label fx:id="lblNumActividades" text="0" textFill="#34a853">
+                        <Label fx:id="lblNumActividades" text="0" textFill="#fb8c00">
                            <font><Font name="System Bold" size="32.0" /></font>
                         </Label>
                      </children>
@@ -83,21 +84,50 @@
 
                   <VBox alignment="CENTER" style="-fx-background-color: white; -fx-background-radius: 15; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 4);" GridPane.columnIndex="1" GridPane.rowIndex="1">
                      <children>
-                        <Label text="RITMO MEDIO MENSUAL" textFill="#999999">
+                        <Label text="RITMO MEDIO" textFill="#999999">
                            <font><Font name="System Bold" size="12.0" /></font>
                         </Label>
-                        <Label fx:id="lblRitmoMedio" text="00:00 min/km" textFill="#ea4335">
+                        <Label fx:id="lblRitmoMedio" text="00:00 min/km" textFill="#00acc1">
                            <font><Font name="System Bold" size="32.0" /></font>
                         </Label>
                      </children>
                   </VBox>
+                  <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0" style="-fx-background-color: white; -fx-background-radius: 15; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 4);;" GridPane.rowIndex="2">
+                     <children>
+                        <Label style="-fx-font-size: 12; -fx-text-fill: #999999;" text="DESNIVEL POSITIVO">
+                           <font>
+                              <Font name="System Bold" size="12.0" />
+                           </font>
+                        </Label>
+                        <Label fx:id="lblDesnivelPositivo" text="0 m" textFill="#34a853">
+                           <font>
+                              <Font name="System Bold" size="32.0" />
+                           </font></Label>
+                     </children>
+                  </VBox>
+                  <VBox alignment="CENTER" prefHeight="200.0" prefWidth="100.0" style="-fx-background-color: white; -fx-background-radius: 15; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.1), 10, 0, 0, 4);;" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                     <children>
+                        <Label style="-fx-font-size: 12; -fx-text-fill: #999999;" text="DESNIVEL NEGATIVO">
+                           <font>
+                              <Font name="System Bold" size="12.0" />
+                           </font>
+                        </Label>
+                        <Label fx:id="lblDesnivelNegativo" text="0 m" textFill="#ea4335">
+                           <font>
+                              <Font name="System Bold" size="32.0" />
+                           </font>
+                        </Label>
+                     </children></VBox>
 
                </children>
             </GridPane>
-            <Button mnemonicParsing="false" onAction="#volverAlMapa" text="Volver">
+            <Button mnemonicParsing="false" onAction="#volverAlMapa" style="-fx-background-radius: 8;" text="Volver">
                <VBox.margin>
-                  <Insets left="550.0" />
+                  <Insets bottom="20.0" left="550.0" />
                </VBox.margin>
+               <font>
+                  <Font size="14.0" />
+               </font>
             </Button>
          </children>
       </VBox>

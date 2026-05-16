@@ -27,6 +27,8 @@ public class ResumenMensualController implements Initializable {
     @FXML private Label lblTiempoTotal;
     @FXML private Label lblNumActividades;
     @FXML private Label lblRitmoMedio;
+    @FXML private Label lblDesnivelPositivo;
+    @FXML private Label lblDesnivelNegativo;
 
     private SportActivityApp app;
 
@@ -43,9 +45,17 @@ public class ResumenMensualController implements Initializable {
         cbAnio.setItems(FXCollections.observableArrayList(2024, 2025, 2026));
 
         // 3. Seleccionar por defecto el mes y año actuales
-        LocalDate hoy = LocalDate.now();
-        cbMes.getSelectionModel().select(hoy.getMonthValue() - 1);
-        cbAnio.getSelectionModel().select(Integer.valueOf(hoy.getYear()));
+        List<Activity> actividades = app.getUserActivities();
+
+        if (actividades != null && !actividades.isEmpty()) {
+            LocalDate fechaPrimeraActividad = actividades.get(0).getStartTime().toLocalDate();
+            cbMes.getSelectionModel().select(fechaPrimeraActividad.getMonthValue() - 1);
+            cbAnio.getSelectionModel().select(Integer.valueOf(fechaPrimeraActividad.getYear()));
+        } else {
+            LocalDate hoy = LocalDate.now();
+            cbMes.getSelectionModel().select(hoy.getMonthValue() - 1);
+            cbAnio.getSelectionModel().select(Integer.valueOf(hoy.getYear()));
+        }
 
         // 4. Calcular el resumen inicial
         actualizarResumen();
@@ -67,10 +77,16 @@ public class ResumenMensualController implements Initializable {
         // Variables para acumular
         double sumaMetros = 0;
         long sumaSegundos = 0;
+        double sumaDesnivelPositivo = 0;
+        double sumaDesnivelNegativo = 0;
         int contador = 0;
 
         // Recuperar TODAS las actividades del usuario
         List<Activity> actividades = app.getUserActivities();
+        
+        if (actividades == null) {
+            return;
+        }
 
         for (Activity a : actividades) {
             LocalDate fechaActividad = a.getStartTime().toLocalDate();
@@ -79,6 +95,8 @@ public class ResumenMensualController implements Initializable {
             if (fechaActividad.getMonthValue() == mesBusqueda && fechaActividad.getYear() == anioBusqueda) {
                 sumaMetros += a.getTotalDistance();
                 sumaSegundos += a.getDuration().getSeconds();
+                sumaDesnivelPositivo += a.getElevationGain();
+                sumaDesnivelNegativo += a.getElevationLoss();
                 contador++;
             }
         }
@@ -97,6 +115,8 @@ public class ResumenMensualController implements Initializable {
         long m = (sumaSegundos % 3600) / 60;
         long s = sumaSegundos % 60;
         lblTiempoTotal.setText(String.format("%02d:%02d:%02d", h, m, s));
+        lblDesnivelPositivo.setText(String.format("%.0f m", sumaDesnivelPositivo));
+        lblDesnivelNegativo.setText(String.format("%.0f m", sumaDesnivelNegativo));
 
         // 4. Ritmo Medio Mensual (min/km)
         if (contador > 0 && totalKm > 0) {
