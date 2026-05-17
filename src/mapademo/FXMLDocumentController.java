@@ -58,6 +58,7 @@ import java.util.Arrays;
 import upv.ipc.sportlib.Annotation;
 import upv.ipc.sportlib.AnnotationType;
 import upv.ipc.sportlib.GeoPoint;
+import javafx.scene.shape.Line;
 
 // --- NUEVOS IMPORTS PARA LA GRÁFICA (TAREA 8) ---
 import javafx.scene.chart.AreaChart;
@@ -178,6 +179,7 @@ public class FXMLDocumentController implements Initializable {
         mapContextMenu.getItems().get(0).setOnAction(e -> addAnnotationPoint(clickX, clickY));
         mapContextMenu.getItems().get(1).setOnAction(e -> addAnnotationText(clickX, clickY));
         mapContextMenu.getItems().get(2).setOnAction(e -> addAnnotationCircle(clickX, clickY));
+        mapContextMenu.getItems().get(3).setOnAction(e -> addAnnotationLine(clickX, clickY));
 
         mapContextMenu.show(
             mapPane.getScene().getWindow(),
@@ -199,8 +201,9 @@ public class FXMLDocumentController implements Initializable {
         MenuItem miPoint  = new MenuItem("📍 Añadir punto");
         MenuItem miText   = new MenuItem("📝 Añadir texto");
         MenuItem miCircle = new MenuItem("⭕ Añadir círculo");
+        MenuItem miLine   = new MenuItem("📏 Añadir línea");
 
-        mapContextMenu = new ContextMenu(miPoint, miText, miCircle);    
+        mapContextMenu = new ContextMenu(miPoint, miText, miCircle, miLine);    
 
         map_listview.setCellFactory(listView -> new ListCell<Activity>() {
             @Override
@@ -732,6 +735,68 @@ public class FXMLDocumentController implements Initializable {
                 texto.setFill(Color.BLACK);
                 mapPane.getChildren().add(texto);
             }
+            
+            if (annotation.getType() == AnnotationType.LINE && annotation.getGeoPoints().size() >= 2) {
+                GeoPoint geo2 = annotation.getGeoPoints().get(1);
+                Point2D pixel2 = projection.project(geo2);
+
+                Line linea = new Line(
+                    pixel.getX(),
+                    pixel.getY(),
+                    pixel2.getX(),
+                    pixel2.getY()
+                );
+
+                linea.setStroke(Color.BLUE);
+                linea.setStrokeWidth(3);
+                mapPane.getChildren().add(linea);
+            }
         }
+    }
+    
+    private void addAnnotationLine(double x1, double y1) {
+        mousePosition.setText("Haz clic en el punto final de la línea");
+        mapPane.setCursor(javafx.scene.Cursor.CROSSHAIR);
+
+        mapPane.setOnMouseClicked(event -> {
+            if (event.getButton() == MouseButton.PRIMARY) {
+                double x2 = event.getX();
+                double y2 = event.getY();
+
+                try {
+                    GeoPoint inicio = proyeccionActual.unproject(x1, y1);
+                    GeoPoint fin = proyeccionActual.unproject(x2, y2);
+
+                    Annotation annotation = new Annotation(
+                        AnnotationType.LINE,
+                        "",
+                        "#4285F4",
+                        3.0,
+                        Arrays.asList(inicio, fin)
+                    );
+
+                    app.addAnnotation(actividadSeleccionada, annotation);
+                    dibujarActividad(actividadSeleccionada);
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+                mousePosition.setText("");
+                mapPane.setCursor(javafx.scene.Cursor.DEFAULT);
+                restaurarEventosMapa();
+            }
+        });
+    }
+    
+    private void restaurarEventosMapa() {
+        mapPane.setOnMouseClicked(e -> {
+            if (e.getButton() == MouseButton.SECONDARY) {
+                onMapRightClick(e.getX(), e.getY());
+            } else if (e.getButton() == MouseButton.PRIMARY && insertionMode) {
+                insertionMode = false;
+                mapPane.setStyle("");
+                addPoi(e.getX(), e.getY());
+            }
+        });
     }
 }
