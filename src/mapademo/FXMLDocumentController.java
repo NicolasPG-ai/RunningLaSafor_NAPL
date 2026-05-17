@@ -627,13 +627,54 @@ public class FXMLDocumentController implements Initializable {
                 Arrays.asList(punto)
             );
             app.addAnnotation(actividadSeleccionada, annotation);
+            dibujarActividad(actividadSeleccionada);
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
 
     private void addAnnotationText(double x, double y) {
-        addPoi(x, y);
+        try {
+            Dialog<String> dialog = new Dialog<>();
+            dialog.setTitle("Nueva anotación de texto");
+            dialog.setHeaderText("Introduce el texto de la anotación");
+
+            ButtonType okButton = new ButtonType("Aceptar", ButtonBar.ButtonData.OK_DONE);
+            dialog.getDialogPane().getButtonTypes().addAll(okButton, ButtonType.CANCEL);
+
+            TextField textField = new TextField();
+            textField.setPromptText("Texto de la anotación");
+
+            VBox vbox = new VBox(10, new Label("Texto:"), textField);
+            dialog.getDialogPane().setContent(vbox);
+
+            dialog.setResultConverter(dialogButton -> {
+                if (dialogButton == okButton) {
+                    return textField.getText().trim();
+                }
+                return null;
+            });
+
+            Optional<String> result = dialog.showAndWait();
+
+            if (result.isPresent() && !result.get().isEmpty()) {
+                GeoPoint punto = proyeccionActual.unproject(x, y);
+
+                Annotation annotation = new Annotation(
+                    AnnotationType.TEXT,
+                    result.get(),
+                    "#000000",
+                    2.0,
+                    Arrays.asList(punto)
+                );
+
+                app.addAnnotation(actividadSeleccionada, annotation);
+                dibujarActividad(actividadSeleccionada);
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     private void addAnnotationCircle(double x, double y) {
@@ -651,6 +692,7 @@ public class FXMLDocumentController implements Initializable {
             );
 
             app.addAnnotation(actividadSeleccionada, annotation);
+            dibujarActividad(actividadSeleccionada);
         } catch (Exception e) {
             e.printStackTrace();
         }
