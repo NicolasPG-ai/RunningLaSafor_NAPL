@@ -143,14 +143,20 @@ public class RegistroController implements Initializable {
         try {
             SportActivityApp app = SportActivityApp.getInstance();
 
-            boolean exito = app.registerUser(
-                    txtNickname.getText(),
-                    txtEmail.getText(),
-                    txtPassword.getText(),
-                    dpFecha.getValue(),
-                    avatarPathSeleccionado
-            );
+            String nick = txtNickname.getText();
 
+            if (app.nickNameExists(nick)) {
+            lblErrorNick.setText("El nickname ya existe.");
+            return;
+            }
+
+            boolean exito = app.registerUser(
+            txtNickname.getText(),
+            txtEmail.getText(),
+            txtPassword.getText(),
+            dpFecha.getValue(),
+            avatarPathSeleccionado
+            );
             if (exito) {
                 app.login(txtNickname.getText(), txtPassword.getText());
                 SceneManager.loadScene("/mapademo/FXMLDocument.fxml");
