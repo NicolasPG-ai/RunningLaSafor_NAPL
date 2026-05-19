@@ -808,5 +808,10 @@ public class FXMLDocumentController implements Initializable {
     private void abrirHistorialSesiones(ActionEvent event) {
         SceneManager.loadScene("/mapademo/Historial.fxml");
     }
+    
+    @FXML
+    private void abrirAddMap(ActionEvent event) {
+        SceneManager.loadScene("/mapademo/AddMap.fxml");
+    }
 
 }

@@ -1,2 +1,5 @@
 /dist/
 /build/
+# Base de datos local de la aplicación
+sportactivity.db
+*.db

@@ -70,6 +70,19 @@
          <children>
             <MenuBar>
               <menus>
+                <Menu mnemonicParsing="false" text="Actividad">
+                  <items>
+                    <MenuItem mnemonicParsing="false" onAction="#importarGPX" text="Importar GPX" />
+                        <MenuItem mnemonicParsing="false" onAction="#abrirResumenMensual" text="Resumen mensual" />
+                        <MenuItem mnemonicParsing="false" onAction="#abrirHistorialSesiones" text="Historial" />
+                  </items>
+                </Menu>
+                <Menu mnemonicParsing="false" text="Mapas">
+                  <items>
+                    <MenuItem mnemonicParsing="false" onAction="#cambiarMapa" text="Cambiar mapa" />
+                        <MenuItem mnemonicParsing="false" onAction="#abrirAddMap" text="Añadir mapa" />
+                  </items>
+                </Menu>
                 <Menu mnemonicParsing="false" text="Ayuda">
                   <items>
                     <MenuItem mnemonicParsing="false" onAction="#about" text="Acerca de" />
@@ -77,10 +90,6 @@
                 </Menu>
               </menus>
             </MenuBar>
-            <Button mnemonicParsing="false" onAction="#cambiarMapa" text="Cambiar mapa" />
-            <Button fx:id="btnImportarGPX" mnemonicParsing="false" onAction="#importarGPX" text="Importar GPX" />
-            <Button mnemonicParsing="false" onAction="#abrirResumenMensual" text="Resumen mensual" />
-            <Button mnemonicParsing="false" onAction="#abrirHistorialSesiones" text="Historial" />
             <Label fx:id="welcomeLabel" alignment="CENTER" prefWidth="600.0" style="-fx-text-fill: #1f2937; -fx-font-family: System Bold; -fx-font-size: 22;" text="Bienvenido" />
             <Region HBox.hgrow="ALWAYS" />
             <Label text="Zoom" />
