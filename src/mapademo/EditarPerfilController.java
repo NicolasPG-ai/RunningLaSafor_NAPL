@@ -61,6 +61,11 @@ public class EditarPerfilController implements Initializable {
             }
         }
 
+        // Configuración de cursores interactivos
+        guardar.setCursor(Cursor.HAND);
+        cancelar.setCursor(Cursor.HAND);
+        cambiarAvatar.setCursor(Cursor.HAND);
+
         cargarAvataresDesplegable();
         configurarValidacionFoco();
     } 
@@ -75,10 +80,28 @@ public class EditarPerfilController implements Initializable {
         });
 
         contraseña.focusedProperty().addListener((obs, old, isFocused) -> {
-            if (!isFocused && !contraseña.getText().isEmpty() && !User.checkPassword(contraseña.getText())) {
-                lblErrorPass.setText("Contraseña débil (Mayús, minús, num, símbolo).");
-            } else if (isFocused) {
+            if (isFocused) {
                 lblErrorPass.setText("");
+            } else if (!contraseña.getText().isEmpty()) {
+                SportActivityApp app = SportActivityApp.getInstance();
+                User user = app.getCurrentUser();
+                
+                // Validación proactiva al perder el foco si escribe su contraseña vieja
+                if (user != null && contraseña.getText().trim().equals(user.getPassword())) {
+                    lblErrorPass.setStyle("-fx-text-fill: #D32F2F;"); // Forzar color rojo
+                    lblErrorPass.setText("Estás introduciendo la misma contraseña actual.");
+                } else if (!User.checkPassword(contraseña.getText())) {
+                    lblErrorPass.setStyle("-fx-text-fill: #D32F2F;");
+                    lblErrorPass.setText("Contraseña débil (Mayús, minús, num, símbolo).");
+                }
+            }
+        });
+
+        fecha.focusedProperty().addListener((obs, old, isFocused) -> {
+            if (!isFocused && fecha.getValue() != null && !User.isOlderThan(fecha.getValue(), 12)) {
+                lblErrorFecha.setText("Debes ser mayor de 12 años.");
+            } else if (isFocused) {
+                lblErrorFecha.setText("");
             }
         });
     }
@@ -136,14 +159,21 @@ public class EditarPerfilController implements Initializable {
         
         boolean hayErrores = false;
 
+        // Validar Email
         if (nuevoEmail.isEmpty() || !User.checkEmail(nuevoEmail)) {
             lblErrorCorreo.setText("Email no válido.");
             hayErrores = true;
         }
 
+        // NUEVA LÓGICA DE CONTROL DE CONTRASEÑA REPETIDA
         String passFinal = user.getPassword(); 
         if (!nuevaPass.isEmpty()) {
-            if (!User.checkPassword(nuevaPass)) {
+            if (nuevaPass.equals(user.getPassword())) { // <--- COMPROBACIÓN AQUÍ
+                lblErrorPass.setStyle("-fx-text-fill: #D32F2F;"); // Nos aseguramos de que pinte en rojo
+                lblErrorPass.setText("No puedes usar la misma contraseña que ya tienes.");
+                hayErrores = true;
+            } else if (!User.checkPassword(nuevaPass)) {
+                lblErrorPass.setStyle("-fx-text-fill: #D32F2F;");
                 lblErrorPass.setText("No cumple requisitos de seguridad.");
                 hayErrores = true;
             } else {
@@ -151,6 +181,7 @@ public class EditarPerfilController implements Initializable {
             }
         }
 
+        // Validar Fecha de Nacimiento
         if (nuevaFecha == null || !User.isOlderThan(nuevaFecha, 12)) {
             lblErrorFecha.setText("Debes ser mayor de 12 años.");
             hayErrores = true;

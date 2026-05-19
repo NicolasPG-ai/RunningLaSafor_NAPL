@@ -19,6 +19,9 @@ import app.SceneManager;
 
 public class RegistroController implements Initializable {
 
+    // Etiquetas descriptoras añadidas para los campos del formulario
+    @FXML private Label lblFieldNickname, lblFieldEmail, lblFieldPassword, lblFieldConfirmPassword, lblFieldFecha;
+
     @FXML private TextField txtNickname, txtEmail;
     @FXML private PasswordField txtPassword, txtConfirmPassword;
     @FXML private DatePicker dpFecha;
@@ -36,6 +39,16 @@ public class RegistroController implements Initializable {
         configurarValidacionFoco();
         cargarAvataresDesplegable();
         
+        // Carga la foto por defecto adjunta para que el ImageView no aparezca vacío al inicio
+        try {
+            URL urlDefault = getClass().getResource("/resources/avatars/default_avatar.png");
+            if (urlDefault != null) {
+                imgPerfil.setImage(new Image(urlDefault.toString()));
+            }
+        } catch (Exception e) {
+            System.err.println("No se pudo cargar la imagen de perfil por defecto: " + e.getMessage());
+        }
+        
         panelSeleccionAvatar.setVisible(false);
         panelSeleccionAvatar.setManaged(false);
 
@@ -43,6 +56,7 @@ public class RegistroController implements Initializable {
         btnAbrirAvatar.setCursor(Cursor.HAND);
         linkLogin.setCursor(Cursor.HAND);
 
+        // Se ha modificado el BooleanBinding para quitar la validación obligatoria del avatar (avatarOk)
         BooleanBinding formularioInvalido = Bindings.createBooleanBinding(() -> {
             boolean nickOk = User.checkNickName(txtNickname.getText());
             boolean emailOk = User.checkEmail(txtEmail.getText());
@@ -51,11 +65,10 @@ public class RegistroController implements Initializable {
                     && !txtConfirmPassword.getText().isEmpty();
             boolean fechaOk = dpFecha.getValue() != null
                     && User.isOlderThan(dpFecha.getValue(), 12);
-            boolean avatarOk = imgPerfil.getImage() != null;
 
-            return !(nickOk && emailOk && passOk && confirmOk && fechaOk && avatarOk);
+            return !(nickOk && emailOk && passOk && confirmOk && fechaOk);
         }, txtNickname.textProperty(), txtEmail.textProperty(), txtPassword.textProperty(),
-           txtConfirmPassword.textProperty(), dpFecha.valueProperty(), imgPerfil.imageProperty());
+           txtConfirmPassword.textProperty(), dpFecha.valueProperty());
 
         btnRegistrar.disableProperty().bind(formularioInvalido);
     }
@@ -146,16 +159,21 @@ public class RegistroController implements Initializable {
             String nick = txtNickname.getText();
 
             if (app.nickNameExists(nick)) {
-            lblErrorNick.setText("El nickname ya existe.");
-            return;
+                lblErrorNick.setText("El nickname ya existe.");
+                return;
+            }
+
+            // Si el usuario no seleccionó ningún avatar, se le asigna la ruta de la nueva imagen por defecto
+            if (avatarPathSeleccionado == null || avatarPathSeleccionado.isEmpty()) {
+                avatarPathSeleccionado = "src/resources/avatars/default_avatar.png";
             }
 
             boolean exito = app.registerUser(
-            txtNickname.getText(),
-            txtEmail.getText(),
-            txtPassword.getText(),
-            dpFecha.getValue(),
-            avatarPathSeleccionado
+                txtNickname.getText(),
+                txtEmail.getText(),
+                txtPassword.getText(),
+                dpFecha.getValue(),
+                avatarPathSeleccionado
             );
             if (exito) {
                 app.login(txtNickname.getText(), txtPassword.getText());
