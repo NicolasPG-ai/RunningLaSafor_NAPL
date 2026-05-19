@@ -1,5 +1,6 @@
 package mapademo;
 
+import app.SceneManager;
 import java.net.URL;
 import java.time.Duration;
 import java.util.List;
@@ -102,4 +103,9 @@ public class HistorialController implements Initializable {
 
         lblTiempoTotal.setText(total.toString());
     }
+    @FXML
+    private void volver() {
+        SceneManager.loadScene("/mapademo/FXMLDocument.fxml");
+}
+
 }

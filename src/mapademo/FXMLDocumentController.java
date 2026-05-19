@@ -64,6 +64,7 @@ import javafx.scene.shape.Line;
 import javafx.scene.chart.AreaChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
+import javafx.scene.control.Button;
 
 public class FXMLDocumentController implements Initializable {
 
@@ -90,6 +91,10 @@ public class FXMLDocumentController implements Initializable {
     @FXML private AreaChart<Number, Number> graficaElevacion;
     @FXML private NumberAxis ejeXDistancia;
     @FXML private NumberAxis ejeYAltitud;
+    @FXML
+    private Button btnImportarGPX;
+    @FXML
+    private Button btnVerEstadisticas;
 
     @FXML
     void zoomIn(ActionEvent event) {
@@ -799,4 +804,9 @@ public class FXMLDocumentController implements Initializable {
             }
         });
     }
+    @FXML
+    private void abrirHistorialSesiones(ActionEvent event) {
+        SceneManager.loadScene("/mapademo/Historial.fxml");
+    }
+
 }
