@@ -59,6 +59,13 @@ import upv.ipc.sportlib.Annotation;
 import upv.ipc.sportlib.AnnotationType;
 import upv.ipc.sportlib.GeoPoint;
 import javafx.scene.shape.Line;
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ChoiceDialog;
+import upv.ipc.sportlib.MapRegion;
 
 // --- NUEVOS IMPORTS PARA LA GRÁFICA (TAREA 8) ---
 import javafx.scene.chart.AreaChart;
@@ -312,18 +319,79 @@ public class FXMLDocumentController implements Initializable {
     }
 
     @FXML
-    private void cambiarMapa(ActionEvent event) throws IOException {
-        FileChooser fc = new FileChooser();
-        fc.setInitialDirectory(new File(".")); 
+    private void cambiarMapa(ActionEvent event) {
+        try {
+            List<MapRegion> mapas = app.getMapRegions();
 
-        File imgFile = fc.showOpenDialog(zoom_slider.getScene().getWindow());
-        if (imgFile != null) {
-            System.out.println("Mapa seleccionado: " + imgFile.getCanonicalPath());
-            buildMap(imgFile); 
-            map_listview.getItems().clear(); // Borra las rutas de la lista
-            
-            // ¡NUEVO! Limpiamos la gráfica al cambiar el mapa a mano
-            graficaElevacion.getData().clear(); 
+            if (mapas == null || mapas.isEmpty()) {
+                Alert alert = new Alert(Alert.AlertType.WARNING);
+                alert.setTitle("Sin mapas");
+                alert.setHeaderText("No hay mapas registrados");
+                alert.setContentText("Primero añade un mapa desde Mapas > Añadir mapa.");
+                alert.showAndWait();
+                return;
+            }
+
+            List<String> nombresMapas = new ArrayList<>();
+
+            for (MapRegion mapa : mapas) {
+                nombresMapas.add(mapa.getName());
+            }
+
+            ChoiceDialog<String> dialog = new ChoiceDialog<>(nombresMapas.get(0), nombresMapas);
+            dialog.setTitle("Cambiar mapa");
+            dialog.setHeaderText("Selecciona un mapa registrado");
+            dialog.setContentText("Mapa:");
+
+            Optional<String> resultado = dialog.showAndWait();
+
+            if (resultado.isPresent()) {
+                String nombreSeleccionado = resultado.get();
+
+                MapRegion mapaSeleccionado = null;
+
+                for (MapRegion mapa : mapas) {
+                    if (mapa.getName().equals(nombreSeleccionado)) {
+                        mapaSeleccionado = mapa;
+                        break;
+                    }
+                }
+
+                if (mapaSeleccionado == null) {
+                    mostrarError("No se ha encontrado el mapa seleccionado.");
+                    return;
+                }
+
+                File imgFile = new File(mapaSeleccionado.getImagePath());
+
+                if (!imgFile.exists()) {
+                    mostrarError("No se encuentra la imagen del mapa:\n" + mapaSeleccionado.getImagePath());
+                    return;
+                }
+
+                buildMap(imgFile);
+
+                actividadSeleccionada = null;
+                proyeccionActual = null;
+
+                if (map_listview != null) {
+                    map_listview.getSelectionModel().clearSelection();
+                }
+
+                if (graficaElevacion != null) {
+                    graficaElevacion.getData().clear();
+                }
+
+                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                alert.setTitle("Mapa cargado");
+                alert.setHeaderText("Mapa cargado correctamente");
+                alert.setContentText("Se ha cargado el mapa: " + mapaSeleccionado.getName());
+                alert.showAndWait();
+            }
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            mostrarError("No se pudo cambiar el mapa:\n" + e.getMessage());
         }
     }
 
@@ -828,6 +896,14 @@ public class FXMLDocumentController implements Initializable {
     @FXML
     private void abrirAddMap(ActionEvent event) {
         SceneManager.loadScene("/mapademo/AddMap.fxml");
+    }
+    
+    private void mostrarError(String mensaje) {
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Error");
+        alert.setHeaderText(null);
+        alert.setContentText(mensaje);
+        alert.showAndWait();
     }
 
 }
