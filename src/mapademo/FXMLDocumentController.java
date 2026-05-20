@@ -66,6 +66,7 @@ import java.util.Optional;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ChoiceDialog;
 import upv.ipc.sportlib.MapRegion;
+import javafx.scene.control.ColorPicker;
 
 // --- NUEVOS IMPORTS PARA LA GRÁFICA (TAREA 8) ---
 import javafx.scene.chart.AreaChart;
@@ -706,28 +707,82 @@ public class FXMLDocumentController implements Initializable {
     }
     
     private void addAnnotationPoint(double x, double y) {
-        addPoi(x, y);
-
         try {
+            String color = seleccionarColor("Nueva anotación de punto", Color.DODGERBLUE);
+
+            if (color == null) {
+                return;
+            }
+
             GeoPoint punto = proyeccionActual.unproject(x, y);
 
             Annotation annotation = new Annotation(
                 AnnotationType.POINT,
                 "",
-                "#34A853",
+                color,
                 2.0,
                 Arrays.asList(punto)
             );
+
             app.addAnnotation(actividadSeleccionada, annotation);
             dibujarActividad(actividadSeleccionada);
+
         } catch (Exception e) {
             e.printStackTrace();
         }
     }
+    
+    private String seleccionarColor(String titulo, Color colorInicial) {
+        Dialog<Color> dialog = new Dialog<>();
+        dialog.setTitle(titulo);
+        dialog.setHeaderText("Elige el color de la anotación");
+
+        ButtonType okButton = new ButtonType("Aceptar", ButtonBar.ButtonData.OK_DONE);
+        dialog.getDialogPane().getButtonTypes().addAll(okButton, ButtonType.CANCEL);
+
+        ColorPicker colorPicker = new ColorPicker(colorInicial);
+        VBox vbox = new VBox(10, new Label("Color:"), colorPicker);
+        dialog.getDialogPane().setContent(vbox);
+
+        dialog.setResultConverter(dialogButton -> {
+            if (dialogButton == okButton) {
+                return colorPicker.getValue();
+            }
+            return null;
+        });
+
+        Optional<Color> result = dialog.showAndWait();
+
+        if (result.isPresent()) {
+            return colorToHex(result.get());
+        }
+
+        return null;
+    }
+
+    private String colorToHex(Color color) {
+        int r = (int) Math.round(color.getRed() * 255);
+        int g = (int) Math.round(color.getGreen() * 255);
+        int b = (int) Math.round(color.getBlue() * 255);
+
+        return String.format("#%02X%02X%02X", r, g, b);
+    }
+
+    private Color colorDesdeTexto(String colorTexto, Color colorDefecto) {
+        try {
+            if (colorTexto != null && !colorTexto.isEmpty()) {
+                return Color.web(colorTexto);
+            }
+        } catch (Exception e) {
+            // Si el color guardado no es válido, usamos el color por defecto
+        }
+
+        return colorDefecto;
+    }
 
     private void addAnnotationText(double x, double y) {
         try {
-            Dialog<String> dialog = new Dialog<>();
+            Dialog<Annotation> dialog = new Dialog<>();
             dialog.setTitle("Nueva anotación de texto");
             dialog.setHeaderText("Introduce el texto de la anotación");
 
@@ -737,30 +792,48 @@ public class FXMLDocumentController implements Initializable {
             TextField textField = new TextField();
             textField.setPromptText("Texto de la anotación");
 
-            VBox vbox = new VBox(10, new Label("Texto:"), textField);
+            ColorPicker colorPicker = new ColorPicker(Color.BLACK);
+
+            VBox vbox = new VBox(
+                10,
+                new Label("Texto:"),
+                textField,
+                new Label("Color:"),
+                colorPicker
+            );
             dialog.getDialogPane().setContent(vbox);
 
             dialog.setResultConverter(dialogButton -> {
-                if (dialogButton == okButton) {
-                    return textField.getText().trim();
+                 if (dialogButton == okButton) {
+                    String texto = textField.getText().trim();
+
+                    if (texto.isEmpty()) {
+                        return null;
+                    }
+
+                    try {
+                        GeoPoint punto = proyeccionActual.unproject(x, y);
+
+                        return new Annotation(
+                            AnnotationType.TEXT,
+                            texto,
+                            colorToHex(colorPicker.getValue()),
+                            2.0,
+                            Arrays.asList(punto)
+                        );
+
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                        return null;
+                    }
                 }
                 return null;
             });
 
-            Optional<String> result = dialog.showAndWait();
+            Optional<Annotation> result = dialog.showAndWait();
 
-            if (result.isPresent() && !result.get().isEmpty()) {
-                GeoPoint punto = proyeccionActual.unproject(x, y);
-
-                Annotation annotation = new Annotation(
-                    AnnotationType.TEXT,
-                    result.get(),
-                    "#000000",
-                    2.0,
-                    Arrays.asList(punto)
-                );
-
-                app.addAnnotation(actividadSeleccionada, annotation);
+            if (result.isPresent()) {
+                app.addAnnotation(actividadSeleccionada, result.get());
                 dibujarActividad(actividadSeleccionada);
             }
 
@@ -769,25 +842,46 @@ public class FXMLDocumentController implements Initializable {
         }
     }
 
-    private void addAnnotationCircle(double x, double y) {
-        addCircle(x, y);
-        
-        try {
-            GeoPoint centro = proyeccionActual.unproject(x, y);
+    private void addAnnotationCircle(double xCentro, double yCentro) {
+        String color = seleccionarColor("Nueva anotación de círculo", Color.RED);
 
-            Annotation annotation = new Annotation(
-                AnnotationType.CIRCLE,
-                "",
-                "#EA4335",
-                2.0,
-                Arrays.asList(centro)
-            );
-
-            app.addAnnotation(actividadSeleccionada, annotation);
-            dibujarActividad(actividadSeleccionada);
-        } catch (Exception e) {
-            e.printStackTrace();
+        if (color == null) {
+            return;
         }
+
+        mousePosition.setText("Haz clic en el borde del círculo");
+        mapPane.setCursor(javafx.scene.Cursor.CROSSHAIR);
+
+        mapPane.setOnMouseClicked(event -> {
+            if (event.getButton() == MouseButton.PRIMARY) {
+                double xBorde = event.getX();
+                double yBorde = event.getY();
+
+                try {
+                    GeoPoint centro = proyeccionActual.unproject(xCentro, yCentro);
+                    GeoPoint borde = proyeccionActual.unproject(xBorde, yBorde);
+
+                    Annotation annotation = new Annotation(
+                        AnnotationType.CIRCLE,
+                        "",
+                        color,
+                        3.0,
+                        Arrays.asList(centro, borde)
+                    );
+
+                    app.addAnnotation(actividadSeleccionada, annotation);
+                    dibujarActividad(actividadSeleccionada);
+
+                } catch (Exception e) {
+                    e.printStackTrace();
+                    mostrarError("No se pudo crear el círculo.");
+                }
+
+                mousePosition.setText("");
+                mapPane.setCursor(javafx.scene.Cursor.DEFAULT);
+                restaurarEventosMapa();
+            }
+        });
     }
     
     private void pintarAnotaciones(Activity activity, MapProjection projection) {
@@ -803,28 +897,29 @@ public class FXMLDocumentController implements Initializable {
             GeoPoint geo = annotation.getGeoPoints().get(0);
             Point2D pixel = projection.project(geo);
 
+            Color color = colorDesdeTexto(annotation.getColor(), Color.DODGERBLUE);
+
+            double grosor = annotation.getStrokeWidth();
+            if (grosor <= 0) {
+                grosor = 2.0;
+            }
+
             if (annotation.getType() == AnnotationType.POINT) {
                 Circle punto = new Circle(pixel.getX(), pixel.getY(), 6);
-                punto.setFill(Color.DODGERBLUE);
+                punto.setFill(color);
                 punto.setStroke(Color.WHITE);
                 punto.setStrokeWidth(2);
                 mapPane.getChildren().add(punto);
             }
 
-            if (annotation.getType() == AnnotationType.CIRCLE) {
-                Circle circulo = new Circle(pixel.getX(), pixel.getY(), 25);
-                circulo.setFill(Color.TRANSPARENT);
-                circulo.setStroke(Color.RED);
-                circulo.setStrokeWidth(3);
-                mapPane.getChildren().add(circulo);
-            }
-
             if (annotation.getType() == AnnotationType.TEXT) {
                 Text texto = new Text(pixel.getX(), pixel.getY(), annotation.getText());
-                texto.setFill(Color.BLACK);
+                texto.setFill(color);
+                texto.setStroke(Color.WHITE);
+                texto.setStrokeWidth(0.4);
                 mapPane.getChildren().add(texto);
             }
-            
+
             if (annotation.getType() == AnnotationType.LINE && annotation.getGeoPoints().size() >= 2) {
                 GeoPoint geo2 = annotation.getGeoPoints().get(1);
                 Point2D pixel2 = projection.project(geo2);
@@ -836,14 +931,36 @@ public class FXMLDocumentController implements Initializable {
                     pixel2.getY()
                 );
 
-                linea.setStroke(Color.BLUE);
-                linea.setStrokeWidth(3);
+                linea.setStroke(color);
+                linea.setStrokeWidth(grosor);
                 mapPane.getChildren().add(linea);
+            }
+
+            if (annotation.getType() == AnnotationType.CIRCLE) {
+                double radio = 25;
+
+                if (annotation.getGeoPoints().size() >= 2) {
+                    GeoPoint geoBorde = annotation.getGeoPoints().get(1);
+                    Point2D pixelBorde = projection.project(geoBorde);
+                    radio = pixel.distance(pixelBorde);
+                }
+
+                Circle circulo = new Circle(pixel.getX(), pixel.getY(), radio);
+                circulo.setFill(Color.TRANSPARENT);
+                circulo.setStroke(color);
+                circulo.setStrokeWidth(grosor);
+                mapPane.getChildren().add(circulo);
             }
         }
     }
     
     private void addAnnotationLine(double x1, double y1) {
+         String color = seleccionarColor("Nueva anotación de línea", Color.BLUE);
+
+        if (color == null) {
+            return;
+        }
+
         mousePosition.setText("Haz clic en el punto final de la línea");
         mapPane.setCursor(javafx.scene.Cursor.CROSSHAIR);
 
@@ -859,7 +976,7 @@ public class FXMLDocumentController implements Initializable {
                     Annotation annotation = new Annotation(
                         AnnotationType.LINE,
                         "",
-                        "#4285F4",
+                        color,
                         3.0,
                         Arrays.asList(inicio, fin)
                     );
