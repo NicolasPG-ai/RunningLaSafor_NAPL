@@ -252,12 +252,28 @@ public class FXMLDocumentController implements Initializable {
 
     @FXML
     private void about(ActionEvent event) {
-        Alert mensaje = new Alert(Alert.AlertType.INFORMATION);
-        Stage dialogStage = (Stage) mensaje.getDialogPane().getScene().getWindow();
-        dialogStage.getIcons().add(new Image(getClass().getResourceAsStream("/resources/logo.png")));
-        mensaje.setTitle("Acerca de");
-        mensaje.setHeaderText("IPC - 2026");
-        mensaje.showAndWait(); 
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle("Ayuda - Running La Safor");
+        alert.setHeaderText("Proyecto IPC 2026 — Running La Safor");
+
+        alert.setContentText(
+            "Running La Safor es una aplicación para registrar, visualizar y analizar actividades deportivas al aire libre.\n\n"
+            + "Funciones principales:\n"
+            + "• Importar actividades desde ficheros GPX.\n"
+            + "• Visualizar el trazado de la actividad sobre un mapa.\n"
+            + "• Cambiar el mapa de visualización.\n"
+            + "• Añadir nuevos mapas al sistema.\n"
+            + "• Consultar el resumen mensual de actividades.\n"
+            + "• Ver el historial de sesiones.\n"
+            + "• Añadir anotaciones sobre el mapa: punto, texto, línea o círculo.\n\n"
+            + "Consejos de uso:\n"
+            + "• Utiliza ficheros GPX válidos.\n"
+            + "• Al añadir un mapa, introduce exactamente las coordenadas que imprime el script Python.\n"
+            + "• Las estadísticas de distancia, duración, desnivel y velocidad son calculadas por la librería IPC2026.\n\n"
+            + "Proyecto IPC 2026 — Running La Safor"
+        );
+
+        alert.showAndWait();
     }
 
     private void addPoi(double x, double y) {
