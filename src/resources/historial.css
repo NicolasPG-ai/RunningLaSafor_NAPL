@@ -1,0 +1,104 @@
+/* Fondo general parecido al login */
+.root {
+    -fx-background-color: #dfe5f7;
+    -fx-font-family: "Segoe UI";
+}
+
+/* Contenedor principal */
+.panel-estadisticas {
+    -fx-background-color: #f7f7fb;
+    -fx-background-radius: 20px;
+    -fx-padding: 25px;
+    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.10), 20, 0.2, 0, 4);
+}
+
+/* Tabla */
+.table-view {
+    -fx-background-color: white;
+    -fx-background-radius: 12px;
+    -fx-border-radius: 12px;
+    -fx-border-color: #d7dcef;
+    -fx-padding: 5px;
+}
+
+/* Encabezados de tabla */
+.table-view .column-header-background {
+    -fx-background-color: linear-gradient(to bottom, #dfe5ff, #cfd8ff);
+    -fx-background-radius: 10px 10px 0 0;
+}
+
+.table-view .column-header,
+.table-view .filler {
+    -fx-size: 40px;
+    -fx-border-color: transparent;
+    -fx-background-color: transparent;
+}
+
+.table-view .label {
+    -fx-text-fill: #2f3545;
+    -fx-font-weight: bold;
+    -fx-font-size: 13px;
+}
+
+/* Filas */
+.table-row-cell {
+    -fx-background-color: white;
+    -fx-border-color: transparent transparent #eef1fa transparent;
+}
+
+.table-row-cell:hover {
+    -fx-background-color: #eef2ff;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #cfd8ff;
+}
+
+/* Texto vacío */
+.table-view .placeholder .label {
+    -fx-text-fill: #7a8299;
+    -fx-font-size: 15px;
+}
+
+/* Labels de totales */
+.label-titulo {
+    -fx-font-size: 24px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #2f3545;
+}
+
+.label-total {
+    -fx-font-size: 15px;
+    -fx-text-fill: #4b556b;
+    -fx-font-weight: bold;
+}
+
+/* Botón volver */
+.button {
+    -fx-background-color: #bfc9ff;
+    -fx-text-fill: white;
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 12px;
+    -fx-cursor: hand;
+    -fx-padding: 10px 24px;
+}
+
+.button:hover {
+    -fx-background-color: #aab7ff;
+}
+
+.button:pressed {
+    -fx-background-color: #94a3ff;
+}
+
+/* Scrollbar minimalista */
+.scroll-bar:vertical,
+.scroll-bar:horizontal {
+    -fx-background-color: transparent;
+}
+
+.scroll-bar .thumb {
+    -fx-background-color: #c5ccf5;
+    -fx-background-radius: 10px;
+}

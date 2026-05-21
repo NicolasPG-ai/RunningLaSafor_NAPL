@@ -17,6 +17,7 @@ import javafx.scene.control.TableView;
 import upv.ipc.sportlib.Session;
 import upv.ipc.sportlib.SportActivityApp;
 import upv.ipc.sportlib.User;
+import java.time.format.DateTimeFormatter;
 
 
 public class HistorialController implements Initializable {
@@ -56,7 +57,12 @@ public class HistorialController implements Initializable {
 
     @FXML
     private Label lblTiempoTotal;
-
+    
+    // Formato de hora consultado con IA
+    private static final DateTimeFormatter FORMATO_FECHA_HORA =
+        DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
+    
+    
     @Override
     public void initialize(URL url, ResourceBundle rb) {
 
@@ -72,24 +78,34 @@ public class HistorialController implements Initializable {
         ObservableList<Session> datos = FXCollections.observableArrayList(sesiones);
         tablaSesiones.setItems(datos);
 
-        // Configurar columnas
+// Configurar columnas
         colInicio.setCellValueFactory(c ->
-                new SimpleStringProperty(c.getValue().getStartTime().toString()));
+            new SimpleStringProperty(
+                c.getValue().getStartTime().format(FORMATO_FECHA_HORA)
+            ));
 
         colFin.setCellValueFactory(c ->
-                new SimpleStringProperty(c.getValue().getEndTime().toString()));
+            new SimpleStringProperty(
+                c.getValue().getEndTime().format(FORMATO_FECHA_HORA)
+            ));
 
-        colDuracion.setCellValueFactory(c ->
-                new SimpleStringProperty(c.getValue().getDuration().toString()));
+        colDuracion.setCellValueFactory(c -> {
+            Duration d = c.getValue().getDuration();
+            long h = d.toHours();
+            long m = d.toMinutesPart();
+            long s = d.toSecondsPart();
+            return new SimpleStringProperty(String.format("%02d:%02d:%02d", h, m, s));
+        });
+
 
         colImportadas.setCellValueFactory(c ->
-                new SimpleIntegerProperty(c.getValue().getImportedActivities()).asObject());
+            new SimpleIntegerProperty(c.getValue().getImportedActivities()).asObject());
 
         colVistas.setCellValueFactory(c ->
-                new SimpleIntegerProperty(c.getValue().getViewedActivities()).asObject());
+            new SimpleIntegerProperty(c.getValue().getViewedActivities()).asObject());
 
         colAnotaciones.setCellValueFactory(c ->
-                new SimpleIntegerProperty(c.getValue().getAnnotationsCreated()).asObject());
+            new SimpleIntegerProperty(c.getValue().getAnnotationsCreated()).asObject());
 
         // Totales
         lblTotalSesiones.setText("" + sesiones.size());

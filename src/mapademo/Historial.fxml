@@ -6,37 +6,138 @@
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.layout.AnchorPane?>
 
-<AnchorPane prefHeight="400" prefWidth="600" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="mapademo.HistorialController">
+<AnchorPane prefHeight="520"
+            prefWidth="820"
+            styleClass="root"
+            stylesheets="@../resources/historial.css"
+            xmlns="http://javafx.com/javafx/25"
+            xmlns:fx="http://javafx.com/fxml/1"
+            fx:controller="mapademo.HistorialController">
 
     <children>
-        <TableView fx:id="tablaSesiones" layoutX="20" layoutY="20" prefHeight="250" prefWidth="560">
-            <columns>
-                <TableColumn fx:id="colInicio" prefWidth="120" text="Inicio" />
-                <TableColumn fx:id="colFin" prefWidth="120" text="Fin" />
-                <TableColumn fx:id="colDuracion" prefWidth="120" text="Duración" />
-                <TableColumn fx:id="colImportadas" prefWidth="60" text="Importadas" />
-                <TableColumn fx:id="colVistas" prefWidth="60" text="Vistas" />
-                <TableColumn fx:id="colAnotaciones" prefWidth="80" text="Anotaciones" />
-            </columns>
-        </TableView>
 
-        <Label layoutX="20" layoutY="290" style="-fx-font-weight: bold; -fx-font-size: 14;" text="Totales:" />
+        <!-- PANEL PRINCIPAL -->
+        <AnchorPane layoutX="55"
+                    layoutY="40"
+                    prefHeight="440"
+                    prefWidth="710"
+                    styleClass="panel-estadisticas">
 
-        <Label layoutX="20" layoutY="320" text="Sesiones:" />
-        <Label fx:id="lblTotalSesiones" layoutX="120" layoutY="320" />
+            <children>
 
-        <Label layoutX="20" layoutY="350" text="Importadas:" />
-        <Label fx:id="lblTotalImportadas" layoutX="120" layoutY="350" />
+                <!-- TÍTULO -->
+                <Label layoutX="30"
+                       layoutY="20"
+                       text="Historial de Sesiones"
+                       styleClass="label-titulo" />
 
-        <Label layoutX="250" layoutY="320" text="Vistas:" />
-        <Label fx:id="lblTotalVistas" layoutX="330" layoutY="320" />
+                <!-- TABLA -->
+                <TableView fx:id="tablaSesiones"
+                           layoutX="30"
+                           layoutY="70"
+                           prefHeight="250"
+                           prefWidth="650">
 
-        <Label layoutX="250" layoutY="350" text="Anotaciones:" />
-        <Label fx:id="lblTotalAnotaciones" layoutX="350" layoutY="350" />
+                    <columns>
+                        <TableColumn fx:id="colInicio"
+                                     prefWidth="130"
+                                     text="Inicio" />
 
-        <Label layoutX="450" layoutY="320" text="Tiempo total:" />
-        <Label fx:id="lblTiempoTotal" layoutX="540" layoutY="320" />
-      <Button layoutX="528.0" layoutY="359.0" mnemonicParsing="false" onAction="#volver" text="Volver" />
+                        <TableColumn fx:id="colFin"
+                                     prefWidth="130"
+                                     text="Fin" />
+
+                        <TableColumn fx:id="colDuracion"
+                                     prefWidth="130"
+                                     text="Duración" />
+
+                        <TableColumn fx:id="colImportadas"
+                                     prefWidth="90"
+                                     text="Import." />
+
+                        <TableColumn fx:id="colVistas"
+                                     prefWidth="70"
+                                     text="Vistas" />
+
+                        <TableColumn fx:id="colAnotaciones"
+                                     prefWidth="100"
+                                     text="Anotaciones" />
+                    </columns>
+
+                </TableView>
+
+                <!-- TOTALES -->
+                <Label layoutX="30"
+                       layoutY="350"
+                       text="Totales:"
+                       styleClass="label-titulo" />
+
+                <!-- COLUMNA 1 -->
+                <Label layoutX="30"
+                       layoutY="390"
+                       text="Sesiones:"
+                       styleClass="label-total" />
+
+                <Label fx:id="lblTotalSesiones"
+                       layoutX="120"
+                       layoutY="390"
+                       styleClass="label-total" />
+
+                <Label layoutX="30"
+                       layoutY="420"
+                       text="Importadas:"
+                       styleClass="label-total" />
+
+                <Label fx:id="lblTotalImportadas"
+                       layoutX="120"
+                       layoutY="420"
+                       styleClass="label-total" />
+
+                <!-- COLUMNA 2 -->
+                <Label layoutX="270"
+                       layoutY="390"
+                       text="Vistas:"
+                       styleClass="label-total" />
+
+                <Label fx:id="lblTotalVistas"
+                       layoutX="350"
+                       layoutY="390"
+                       styleClass="label-total" />
+
+                <Label layoutX="270"
+                       layoutY="420"
+                       text="Anotaciones:"
+                       styleClass="label-total" />
+
+                <Label fx:id="lblTotalAnotaciones"
+                       layoutX="380"
+                       layoutY="420"
+                       styleClass="label-total" />
+
+                <!-- COLUMNA 3 -->
+                <Label layoutX="500"
+                       layoutY="390"
+                       text="Tiempo total:"
+                       styleClass="label-total" />
+
+                <Label fx:id="lblTiempoTotal"
+                       layoutX="610"
+                       layoutY="390"
+                       styleClass="label-total" />
+
+                <!-- BOTÓN -->
+                <Button layoutX="560"
+                        layoutY="415"
+                        mnemonicParsing="false"
+                        onAction="#volver"
+                        prefHeight="38"
+                        prefWidth="120"
+                        text="Volver" />
+
+            </children>
+
+        </AnchorPane>
+
     </children>
 
 </AnchorPane>
