@@ -73,6 +73,7 @@ import javafx.scene.chart.AreaChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
+import javafx.geometry.Insets;
 
 public class FXMLDocumentController implements Initializable {
 
@@ -103,6 +104,8 @@ public class FXMLDocumentController implements Initializable {
     private Button btnImportarGPX;
     @FXML
     private Button btnVerEstadisticas;
+    @FXML
+    private Button btnBorrarActividad;
 
     @FXML
     void zoomIn(ActionEvent event) {
@@ -247,8 +250,6 @@ public class FXMLDocumentController implements Initializable {
             cargarAvatarUsuario();
         }
 
-        
-        
         try {
             User usuarioActivo = SportActivityApp.getInstance().getCurrentUser();
             if (usuarioActivo != null) {
@@ -518,6 +519,112 @@ public class FXMLDocumentController implements Initializable {
             alert.setHeaderText("No se pudo importar o leer el GPX");
             alert.setContentText(e.getMessage());
             alert.showAndWait();
+        }
+    }
+
+    @FXML
+    private void borrarActividad(ActionEvent event) {
+        Activity seleccionada = map_listview.getSelectionModel().getSelectedItem();
+        
+        if (seleccionada == null) {
+            mostrarError("Por favor, selecciona una actividad de la lista para borrar.");
+            return;
+        }
+
+        Alert alert = new Alert(Alert.AlertType.CONFIRMATION);
+        alert.setTitle("Confirmar borrado");
+        alert.setHeaderText("¿Estás seguro de que deseas borrar esta actividad?");
+        alert.setContentText(seleccionada.getName());
+
+        Optional<ButtonType> result = alert.showAndWait();
+        if (result.isPresent() && result.get() == ButtonType.OK) {
+            
+            // 1. Borrar de la base de datos usando la librería
+            app.removeActivity(seleccionada);
+            
+            // 2. Actualizar la lista visual (ListView)
+            map_listview.getItems().remove(seleccionada);
+            
+            // 3. Limpiar la interfaz si la actividad borrada estaba activa
+            if (actividadSeleccionada != null && actividadSeleccionada.getId() == seleccionada.getId()) {
+                actividadSeleccionada = null;
+                graficaElevacion.getData().clear();
+                mapPane.getChildren().removeIf(node -> 
+                    node instanceof javafx.scene.shape.Polyline || 
+                    node instanceof javafx.scene.shape.Circle || 
+                    node instanceof javafx.scene.text.Text || 
+                    node instanceof javafx.scene.shape.Line
+                );
+            }
+        }
+    }
+    
+    @FXML
+    private void eliminarMapa(ActionEvent event) {
+        try {
+            // 1. Obtener solo los mapas que NO están en uso por ninguna actividad
+            List<MapRegion> mapasBorrables = app.getUnusedMapRegions();
+
+            // Si no hay mapas que se puedan borrar, avisamos al usuario y salimos
+            if (mapasBorrables == null || mapasBorrables.isEmpty()) {
+                Alert alert = new Alert(Alert.AlertType.INFORMATION);
+                alert.setTitle("Eliminar Mapa");
+                alert.setHeaderText("No hay mapas disponibles para eliminar");
+                alert.setContentText("Solo se pueden eliminar mapas que no estén asociados a ninguna actividad.\nRecuerda que los mapas por defecto tampoco pueden ser borrados.");
+                alert.showAndWait();
+                return;
+            }
+
+            // 2. Extraer los nombres de los mapas para mostrarlos en el desplegable
+            List<String> nombresMapas = new ArrayList<>();
+            for (MapRegion mapa : mapasBorrables) {
+                nombresMapas.add(mapa.getName());
+            }
+
+            // 3. Crear el diálogo de selección (ChoiceDialog)
+            ChoiceDialog<String> dialog = new ChoiceDialog<>(nombresMapas.get(0), nombresMapas);
+            dialog.setTitle("Eliminar mapa");
+            dialog.setHeaderText("Selecciona el mapa que deseas eliminar");
+            dialog.setContentText("Mapa a eliminar:");
+
+            Optional<String> resultado = dialog.showAndWait();
+
+            if (resultado.isPresent()) {
+                String nombreSeleccionado = resultado.get();
+                MapRegion mapaSeleccionado = null;
+
+                // Buscar el objeto MapRegion correspondiente al nombre seleccionado
+                for (MapRegion mapa : mapasBorrables) {
+                    if (mapa.getName().equals(nombreSeleccionado)) {
+                        mapaSeleccionado = mapa;
+                        break;
+                    }
+                }
+
+                if (mapaSeleccionado != null) {
+                    // 4. Pedir confirmación final antes de borrar
+                    Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
+                    confirm.setTitle("Confirmar borrado");
+                    confirm.setHeaderText("¿Estás seguro de que deseas eliminar el mapa '" + mapaSeleccionado.getName() + "'?");
+                    confirm.setContentText("Esta acción eliminará también el archivo de imagen asociado de la carpeta 'maps/'.");
+                    
+                    Optional<ButtonType> confirmResult = confirm.showAndWait();
+                    if (confirmResult.isPresent() && confirmResult.get() == ButtonType.OK) {
+                        
+                        // 5. Borrar de la base de datos usando la librería
+                        app.removeMapRegion(mapaSeleccionado);
+                        
+                        Alert success = new Alert(Alert.AlertType.INFORMATION);
+                        success.setTitle("Mapa eliminado");
+                        success.setHeaderText(null);
+                        success.setContentText("El mapa se ha eliminado correctamente.");
+                        success.showAndWait();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            mostrarError("Ocurrió un error al intentar eliminar el mapa:\n" + e.getMessage());
         }
     }
     
@@ -1043,6 +1150,7 @@ public class FXMLDocumentController implements Initializable {
         alert.setContentText(mensaje);
         alert.showAndWait();
     }
+    
     
     
     
