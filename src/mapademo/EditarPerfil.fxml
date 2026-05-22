@@ -9,90 +9,99 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="600.0" prefWidth="800.0" style="-fx-background-color: #555555;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="mapademo.EditarPerfilController">
+<AnchorPane prefHeight="600.0" prefWidth="800.0" style="-fx-background-color: #555555;" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="mapademo.EditarPerfilController">
    <children>
-      <AnchorPane layoutX="100.0" layoutY="50.0" prefHeight="500.0" prefWidth="600.0" style="-fx-background-color: #F4F4F4; -fx-background-radius: 5;" AnchorPane.bottomAnchor="50.0" AnchorPane.leftAnchor="100.0" AnchorPane.rightAnchor="100.0" AnchorPane.topAnchor="50.0">
+      <StackPane prefHeight="150.0" prefWidth="200.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <children>
-            
-            <Label alignment="CENTER" layoutY="30.0" text="%perfil.titulo" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="30.0">
-               <font>
-                  <Font size="28.0" />
-               </font>
-            </Label>
-            
-            <VBox alignment="TOP_CENTER" layoutX="40.0" layoutY="120.0" prefWidth="200.0" spacing="15.0">
-               <children>
-                  <ImageView fx:id="avatar" fitHeight="120.0" fitWidth="120.0" pickOnBounds="true" preserveRatio="true" />
-                  
-                  <Button fx:id="cambiarAvatar" mnemonicParsing="false" onAction="#handleToggleAvatarPanel" text="%perfil.btn.avatar" />
-                  
-                  <VBox fx:id="panelSeleccionAvatar" managed="false" visible="false" style="-fx-border-color: #cccccc; -fx-border-radius: 5; -fx-padding: 5; -fx-background-color: white;">
-                     <children>
-                        <FlowPane fx:id="flowAvatares" hgap="5.0" prefWrapLength="180.0" vgap="5.0" />
-                     </children>
-                  </VBox>
-               </children>
-            </VBox>
-            
-            <VBox layoutX="270.0" layoutY="120.0" prefWidth="280.0" spacing="10.0">
-               <children>
-                  <VBox spacing="2.0">
-                     <children>
-                        
-                        <Label text="%perfil.lbl.nombre" />
-                        <TextField fx:id="nombre" />
-                     </children>
-                  </VBox>
-                  <VBox spacing="2.0">
-                     <children>
-                        
-                        <Label text="%perfil.lbl.correo" />
-                        <TextField fx:id="correo" />
-                        <Label fx:id="lblErrorCorreo" textFill="#d32f2f">
-                           <font>
-                              <Font size="11.0" />
-                           </font>
-                        </Label>
-                     </children>
-                  </VBox>
-                  <VBox spacing="2.0">
-                     <children>
-                        
-                        <Label text="%perfil.lbl.contrasena" />
-                        <PasswordField fx:id="contraseña" />
-                        <Label fx:id="lblErrorPass" textFill="#d32f2f">
-                           <font>
-                              <Font size="11.0" />
-                           </font>
-                        </Label>
-                     </children>
-                  </VBox>
-                  <VBox spacing="2.0">
-                     <children>
-                        
-                        <Label text="%perfil.lbl.fecha" />
-                        <DatePicker fx:id="fecha" prefWidth="280.0" />
-                        <Label fx:id="lblErrorFecha" textFill="#d32f2f">
-                           <font>
-                              <Font size="11.0" />
-                           </font>
-                        </Label>
-                     </children>
-                  </VBox>
-               </children>
-            </VBox>
-            
-            <HBox alignment="BOTTOM_RIGHT" layoutX="400.0" layoutY="430.0" spacing="15.0" AnchorPane.bottomAnchor="30.0" AnchorPane.rightAnchor="40.0">
+            <AnchorPane maxHeight="560.0" maxWidth="900.0" prefHeight="560.0" prefWidth="900.0" style="-fx-background-color: #F4F4F4; -fx-background-radius: 5;">
                <children>
                   
-                  <Button fx:id="cancelar" mnemonicParsing="false" onAction="#handleCancelar" prefWidth="80.0" text="%perfil.btn.cancelar" />
-                  <Button fx:id="guardar" mnemonicParsing="false" onAction="#handleGuardar" prefWidth="80.0" text="%perfil.btn.guardar" />
+                  <Label alignment="CENTER" layoutY="30.0" text="%perfil.titulo" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="30.0">
+                     <font>
+                        <Font size="28.0" />
+                     </font>
+                  </Label>
+                  <HBox alignment="CENTER" layoutY="92.0" prefHeight="327.0" prefWidth="861.0" spacing="70.0">
+                     <children>
+                        
+                        <VBox alignment="CENTER" prefWidth="200.0" spacing="20.0">
+                           <children>
+                              <ImageView fx:id="avatar" fitHeight="120.0" fitWidth="120.0" pickOnBounds="true" preserveRatio="true" />
+                              
+                              <Button fx:id="cambiarAvatar" mnemonicParsing="false" onAction="#handleToggleAvatarPanel" text="%perfil.btn.avatar" />
+                              
+                              <VBox fx:id="panelSeleccionAvatar" managed="false" style="-fx-border-color: #cccccc; -fx-border-radius: 5; -fx-padding: 5; -fx-background-color: white;" visible="false">
+                                 <children>
+                                    <FlowPane fx:id="flowAvatares" hgap="5.0" prefWrapLength="180.0" vgap="5.0" />
+                                 </children>
+                              </VBox>
+                           </children>
+                        </VBox>
+                        
+                              <VBox alignment="CENTER" maxWidth="622.0" minWidth="400.0" prefHeight="327.0" prefWidth="600.0" spacing="10.0">
+                           <children>
+                              <VBox fillWidth="false" spacing="2.0">
+                                 <children>
+                                    
+                                          <Label text="%perfil.lbl.nombre" />
+                                    <TextField fx:id="nombre" maxWidth="220.0" prefHeight="26.0" prefWidth="200.0" />
+                                 </children>
+                              </VBox>
+                              <VBox fillWidth="false" spacing="2.0">
+                                 <children>
+                                    
+                                          <Label text="%perfil.lbl.correo" />
+                                    <TextField fx:id="correo" maxWidth="280.0" prefHeight="26.0" prefWidth="280.0" />
+                                    <Label fx:id="lblErrorCorreo" textFill="#d32f2f">
+                                       <font>
+                                          <Font size="11.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                              </VBox>
+                              <VBox prefHeight="66.0" prefWidth="500.0" spacing="2.0">
+                                 <children>
+                                    
+                                          <Label text="%perfil.lbl.contrasena" />
+                                    <PasswordField fx:id="contraseña" maxWidth="280.0" prefHeight="26.0" prefWidth="280.0" />
+                                    <Label fx:id="lblErrorPass" prefHeight="16.0" prefWidth="579.0" textFill="#d32f2f" wrapText="true">
+                                       <font>
+                                          <Font size="11.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                              </VBox>
+                              <VBox fillWidth="false" spacing="2.0">
+                                 <children>
+                                    
+                                          <Label text="%perfil.lbl.fecha" />
+                                    <DatePicker fx:id="fecha" maxWidth="220.0" prefHeight="26.0" prefWidth="200.0" />
+                                    <Label fx:id="lblErrorFecha" textFill="#d32f2f">
+                                       <font>
+                                          <Font size="11.0" />
+                                       </font>
+                                    </Label>
+                                 </children>
+                              </VBox>
+                           </children>
+                        </VBox>
+                     </children>
+                  </HBox>
+                  
+                  <HBox alignment="BOTTOM_RIGHT" layoutX="400.0" layoutY="430.0" spacing="15.0" AnchorPane.bottomAnchor="30.0" AnchorPane.rightAnchor="40.0">
+                     <children>
+                        
+                        <Button fx:id="cancelar" mnemonicParsing="false" onAction="#handleCancelar" prefWidth="80.0" text="%perfil.btn.cancelar" />
+                        <Button fx:id="guardar" mnemonicParsing="false" onAction="#handleGuardar" prefWidth="80.0" text="%perfil.btn.guardar" />
+                     </children>
+                  </HBox>
                </children>
-            </HBox>
+            </AnchorPane>
          </children>
-      </AnchorPane>
+      </StackPane>
    </children>
 </AnchorPane>

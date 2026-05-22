@@ -120,12 +120,16 @@ public class EditarPerfilController implements Initializable {
                 User user = app.getCurrentUser();
                 
                 
-                if (user != null && contraseña.getText().trim().equals(user.getPassword())) {
-                    lblErrorPass.setStyle("-fx-text-fill: #D32F2F;"); // Forzar color rojo
-                    lblErrorPass.setText("Estás introduciendo la misma contraseña actual.");
-                } else if (!User.checkPassword(contraseña.getText())) {
-                    lblErrorPass.setStyle("-fx-text-fill: #D32F2F;");
-                    lblErrorPass.setText("Contraseña débil (Mayús, minús, num, símbolo).");
+                String passIntroducida = contraseña.getText().trim();
+
+                if (!passIntroducida.isEmpty()) {
+                    if (user != null && passIntroducida.equals(user.getPassword())) {
+                        lblErrorPass.setStyle("-fx-text-fill: #D32F2F;");
+                        lblErrorPass.setText("No puede coincidir con la contraseña actual.");
+                    } else if (!User.checkPassword(passIntroducida)) {
+                        lblErrorPass.setStyle("-fx-text-fill: #D32F2F;");
+                        lblErrorPass.setText("Debe tener 8-20 caracteres, mayúscula, minúscula, número y símbolo.");
+                    }
                 }
             }
         });
@@ -178,94 +182,98 @@ public class EditarPerfilController implements Initializable {
     }
 
     @FXML
-private void handleGuardar(ActionEvent event) {
-   
-    lblErrorCorreo.setText("");
-    lblErrorPass.setText("");
-    lblErrorFecha.setText("");
+    private void handleGuardar(ActionEvent event) {
 
-    boolean hayErrores = false;
-    String passFinal = "";
-    String nuevoEmail = "";
-    LocalDate nuevaFecha = null;
-    String avatarFinalPath = "";
-    SportActivityApp app = null;
-    User usuarioActual = null;
+        lblErrorCorreo.setText("");
+        lblErrorPass.setText("");
+        lblErrorFecha.setText("");
 
-    try {
-        app = SportActivityApp.getInstance();
-        usuarioActual = app.getCurrentUser();
-        
+        SportActivityApp app = SportActivityApp.getInstance();
+        User usuarioActual = app.getCurrentUser();
+
         if (usuarioActual == null) {
             mostrarAlerta(Alert.AlertType.ERROR, "Error", "No hay ningún usuario activo.");
             return;
         }
 
-        
-        nuevoEmail = correo.getText().trim();
-        if (nuevoEmail.isEmpty() || !User.validateEmail(nuevoEmail)) {
+        String nuevoEmail = correo.getText().trim();
+        LocalDate nuevaFecha = fecha.getValue();
+        String nuevaPass = contraseña.getText();
+
+        boolean hayErrores = false;
+
+        if (nuevoEmail.isEmpty() || !User.checkEmail(nuevoEmail)) {
             lblErrorCorreo.setText("Formato de correo inválido.");
             hayErrores = true;
         }
 
-        
-        String nuevaPass = contraseña.getText();
-        passFinal = usuarioActual.getPassword(); 
-
-        if (nuevaPass != null && !nuevaPass.isEmpty()) {
-            if (!User.validatePassword(nuevaPass)) {
-                lblErrorPass.setText("Contraseña inválida (mín. 6 caracteres, 1 mayúscula, 1 número).");
-                hayErrores = true;
-            } else {
-                passFinal = nuevaPass; 
-            }
-        }
-
-        
-        nuevaFecha = fecha.getValue();
         if (nuevaFecha == null || !User.isOlderThan(nuevaFecha, 12)) {
             lblErrorFecha.setText("Debes ser mayor de 12 años.");
             hayErrores = true;
         }
 
-        
-        avatarFinalPath = usuarioActual.getAvatarPath(); 
+        boolean cambiaPassword = nuevaPass != null && !nuevaPass.trim().isEmpty();
+
+        if (cambiaPassword) {
+            String nuevaPassLimpia = nuevaPass.trim();
+
+            if (nuevaPassLimpia.equals(usuarioActual.getPassword())) {
+                lblErrorPass.setText("No puede coincidir con la contraseña actual.");
+                hayErrores = true;
+            } else if (!User.checkPassword(nuevaPassLimpia)) {
+                lblErrorPass.setText("Debe tener 8-20 caracteres, mayúscula, minúscula, número y símbolo.");
+                hayErrores = true;
+            }
+        }
+
+        if (hayErrores) {
+            return;
+        }
+
+        String avatarFinalPath = usuarioActual.getAvatarPath();
+
         if (avatarPathSeleccionado != null && !avatarPathSeleccionado.isEmpty()) {
             avatarFinalPath = avatarPathSeleccionado;
         }
 
-    } catch (Exception e) {
-        e.printStackTrace();
-        mostrarAlerta(Alert.AlertType.ERROR, "Error", "Error al recuperar datos del usuario actual.");
-        return; 
-    }
+        boolean ok;
 
-    
-    if (!hayErrores) {
         try {
-            
-            boolean ok = app.updateCurrentUser(nuevoEmail, passFinal, nuevaFecha, avatarFinalPath);
-            
+            if (cambiaPassword) {
+                ok = app.updateCurrentUser(
+                    nuevoEmail,
+                    nuevaPass.trim(),
+                    nuevaFecha,
+                    avatarFinalPath
+                );
+            } else {
+                usuarioActual.setEmail(nuevoEmail);
+                usuarioActual.setBirthDate(nuevaFecha);
+                usuarioActual.setAvatarPath(avatarFinalPath);
+
+                ok = app.saveUser(usuarioActual);
+            }
+
             if (ok) {
-                
                 DatosCompartidos.nombreUsuario = usuarioActual.getNickName();
+
                 if (avatarFinalPath != null && !avatarFinalPath.isEmpty()) {
                     File file = new File(avatarFinalPath);
                     if (file.exists()) {
                         DatosCompartidos.avatarElegido = new Image(file.toURI().toString());
                     }
                 }
-                
-                mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "¡Perfil actualizado correctamente!");
+
+                mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Perfil actualizado correctamente.");
                 SceneManager.loadScene("/mapademo/FXMLDocument.fxml");
             } else {
-                mostrarAlerta(Alert.AlertType.ERROR, "Error", "Error interno de la librería al actualizar el perfil.");
+                mostrarAlerta(Alert.AlertType.ERROR, "Error", "No se pudo actualizar el perfil. Revisa los datos introducidos.");
             }
+
         } catch (Exception e) {
             e.printStackTrace();
-            mostrarAlerta(Alert.AlertType.ERROR, "Error de BD", "Error al conectar con la base de datos al guardar.");
+            mostrarAlerta(Alert.AlertType.ERROR, "Error", "Error al guardar los cambios del perfil.");
         }
-    }
     }
 
   
