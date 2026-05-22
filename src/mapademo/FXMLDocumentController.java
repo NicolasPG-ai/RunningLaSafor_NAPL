@@ -106,6 +106,8 @@ public class FXMLDocumentController implements Initializable {
     private Button btnVerEstadisticas;
     @FXML
     private Button btnBorrarActividad;
+    @FXML
+    private Label lblLeyendaVelocidad;
 
     @FXML
     void zoomIn(ActionEvent event) {
@@ -284,6 +286,11 @@ public class FXMLDocumentController implements Initializable {
             menuPerfil.getItems().get(1).setOnAction(e -> abrirConfiguracion(new ActionEvent()));
             menuPerfil.getItems().get(2).setOnAction(e -> logout(new ActionEvent()));
         }
+        
+        if (lblLeyendaVelocidad != null) {
+            lblLeyendaVelocidad.setVisible(false);
+            lblLeyendaVelocidad.setManaged(false);
+        }
     } 
 
     @FXML
@@ -420,7 +427,12 @@ public class FXMLDocumentController implements Initializable {
                 if (graficaElevacion != null) {
                     graficaElevacion.getData().clear();
                 }
-
+                
+                if (lblLeyendaVelocidad != null) {
+                    lblLeyendaVelocidad.setVisible(false);
+                    lblLeyendaVelocidad.setManaged(false);
+                }
+                
                 Alert alert = new Alert(Alert.AlertType.INFORMATION);
                 alert.setTitle("Mapa cargado");
                 alert.setHeaderText("Mapa cargado correctamente");
@@ -549,6 +561,12 @@ public class FXMLDocumentController implements Initializable {
             if (actividadSeleccionada != null && actividadSeleccionada.getId() == seleccionada.getId()) {
                 actividadSeleccionada = null;
                 graficaElevacion.getData().clear();
+                
+                if (lblLeyendaVelocidad != null) {
+                    lblLeyendaVelocidad.setVisible(false);
+                    lblLeyendaVelocidad.setManaged(false);
+                }
+                
                 mapPane.getChildren().removeIf(node -> 
                     node instanceof javafx.scene.shape.Polyline || 
                     node instanceof javafx.scene.shape.Circle || 
@@ -633,12 +651,9 @@ public class FXMLDocumentController implements Initializable {
         graficaElevacion.getData().clear(); 
         
         actividadSeleccionada = activity;
-        
-        
+         
         ejeXDistancia.setAutoRanging(true);
         ejeYAltitud.setAutoRanging(true);
-        
-        
         ejeYAltitud.setForceZeroInRange(false);
         
         XYChart.Series<Number, Number> series = new XYChart.Series<>();
@@ -663,11 +678,26 @@ public class FXMLDocumentController implements Initializable {
         }
         graficaElevacion.getData().add(series);
 
-        MapRegion region = activity.getSuggestedMap();
+        MapRegion region = app.findMapForActivity(activity);
 
         if (region == null) {
             System.out.println("No hay mapa sugerido para esta actividad.");
+            
+            if (lblLeyendaVelocidad != null) {
+                System.out.println("LEYENDA ENCONTRADA");
+                lblLeyendaVelocidad.setVisible(false);
+                lblLeyendaVelocidad.setManaged(false);
+            } else{
+                System.out.println("LEYENDA ES NULL");
+            }
+            
             return;
+        }
+        
+        if (lblLeyendaVelocidad != null) {
+            lblLeyendaVelocidad.setText("Velocidad: rojo = más lento · verde = más rápido");
+            lblLeyendaVelocidad.setVisible(true);
+            lblLeyendaVelocidad.setManaged(true);
         }
 
         

@@ -62,6 +62,7 @@ public class SceneManager {
         }
 
         primaryStage.show();
+        primaryStage.setMaximized(true);
 
     } catch (Exception e) {
         e.printStackTrace();

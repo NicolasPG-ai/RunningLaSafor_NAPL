@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
 <!-- Traducido y adaptado para internacionalización -->
+
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.DatePicker?>
@@ -13,92 +14,100 @@
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.FlowPane?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <AnchorPane id="AnchorPane" prefHeight="700.0" prefWidth="850.0" style="-fx-background-color: linear-gradient(to bottom right, #EEF2FF, #DCE7FF);" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="mapademo.RegistroController">
    <children>
-      <ScrollPane hbarPolicy="NEVER" layoutX="245.0" layoutY="20.0" prefHeight="660.0" prefWidth="378.0" style="-fx-background: transparent; -fx-background-color: transparent; -fx-viewport-background: transparent; -fx-vbar-policy: AS_NEEDED;">
-         <content>
-            <VBox alignment="CENTER" prefWidth="360.0" spacing="10.0" style="-fx-background-color: rgba(255,255,255,0.92); -fx-background-radius: 15; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 18, 0, 0, 4);">
-               <children>
-                  
-                  <Label style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #4A5568;" text="%register.lbl.titulo" />
-                  <Label style="-fx-font-size: 13px; -fx-text-fill: #666666;" text="%register.lbl.subtitulo" />
-                  
-                  
-                  <VBox spacing="2.0">
+      <StackPane prefHeight="150.0" prefWidth="200.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+         <children>
+            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" maxHeight="680.0" maxWidth="500.0" prefHeight="680.0" prefWidth="500.0" style="-fx-background: transparent; -fx-background-color: transparent; -fx-viewport-background: transparent; -fx-vbar-policy: AS_NEEDED;" StackPane.alignment="CENTER">
+               <content>
+                  <VBox alignment="CENTER" maxWidth="470.0" prefWidth="470.0" spacing="12.0" style="-fx-background-color: rgba(255,255,255,0.92); -fx-background-radius: 15; -fx-padding: 20; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 18, 0, 0, 4);">
                      <children>
-                        <Label fx:id="lblFieldNickname" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A5568;" text="%register.lbl.nickname" />
-                        <TextField fx:id="txtNickname" prefHeight="35.0" promptText="%register.prompt.nickname" style="-fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #D6DCEF;" />
-                        <Label fx:id="lblErrorNick" style="-fx-text-fill: #D32F2F; -fx-font-size: 10px;" />
-                     </children>
-                  </VBox>
-      
-                 
-                  <VBox spacing="2.0">
-                     <children>
-                        <Label fx:id="lblFieldEmail" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A5568;" text="%register.lbl.email" />
-                        <TextField fx:id="txtEmail" prefHeight="35.0" promptText="%register.prompt.email" style="-fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #D6DCEF;" />
-                        <Label fx:id="lblErrorEmail" style="-fx-text-fill: #D32F2F; -fx-font-size: 10px;" />
-                     </children>
-                  </VBox>
-      
-                  
-                  <VBox spacing="2.0">
-                     <children>
-                        <Label fx:id="lblFieldPassword" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A5568;" text="%register.lbl.password" />
-                        <PasswordField fx:id="txtPassword" prefHeight="35.0" promptText="%register.prompt.password" style="-fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #D6DCEF;" />
-                        <Label fx:id="lblErrorPas" style="-fx-text-fill: #D32F2F; -fx-font-size: 10px;" />
-                     </children>
-                  </VBox>
-      
-                  
-                  <VBox spacing="2.0">
-                     <children>
-                        <Label fx:id="lblFieldConfirmPassword" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A5568;" text="%register.lbl.confirmPassword" />
-                        <PasswordField fx:id="txtConfirmPassword" prefHeight="35.0" promptText="%register.prompt.confirmPassword" style="-fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #D6DCEF;" />
-                        <Label fx:id="lblErrorConfirm" style="-fx-text-fill: #D32F2F; -fx-font-size: 10px;" />
-                     </children>
-                  </VBox>
-      
-                  
-                  <VBox spacing="2.0">
-                     <children>
-                        <Label fx:id="lblFieldFecha" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A5568;" text="%register.lbl.fecha" />
-                        <DatePicker fx:id="dpFecha" prefHeight="35.0" prefWidth="320.0" promptText="%register.prompt.fecha" />
-                        <Label fx:id="lblErrorFn" style="-fx-text-fill: #D32F2F; -fx-font-size: 10px;" />
-                     </children>
-                  </VBox>
-      
-                 
-                  <VBox alignment="CENTER" spacing="10">
-                     <children>
-                        <HBox alignment="CENTER" spacing="15.0">
+                        
+                        <Label style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #4A5568;" text="%register.lbl.titulo" />
+                        <Label style="-fx-font-size: 13px; -fx-text-fill: #666666;" text="%register.lbl.subtitulo" />
+                        
+                        
+                        <VBox fillWidth="false" spacing="2.0">
                            <children>
-                              <Button fx:id="btnAbrirAvatar" mnemonicParsing="false" onAction="#handleToggleAvatarPanel" style="-fx-background-radius: 8;" text="%register.btn.avatar" />
-                              <ImageView fx:id="imgPerfil" fitHeight="45.0" fitWidth="45.0" pickOnBounds="true" preserveRatio="true" />
-                           </children>
-                        </HBox>
-                        <VBox fx:id="panelSeleccionAvatar" managed="false" style="-fx-background-color: #F8F9FA; -fx-background-radius: 10; -fx-padding: 10; -fx-border-color: #E0E0E0; -fx-border-radius: 10;" visible="false">
-                           <children>
-                              <FlowPane fx:id="flowAvatares" alignment="CENTER" hgap="10" prefWrapLength="300" vgap="10" />
+                              <Label fx:id="lblFieldNickname" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A5568;" text="%register.lbl.nickname" />
+                              <TextField fx:id="txtNickname" prefHeight="35.0" prefWidth="250.0" promptText="%register.prompt.nickname" style="-fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #D6DCEF;" />
+                              <Label fx:id="lblErrorNick" style="-fx-text-fill: #D32F2F; -fx-font-size: 10px;" />
                            </children>
                         </VBox>
+            
+                       
+                        <VBox fillWidth="false" spacing="2.0">
+                           <children>
+                              <Label fx:id="lblFieldEmail" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A5568;" text="%register.lbl.email" />
+                              <TextField fx:id="txtEmail" prefHeight="35.0" prefWidth="320.0" promptText="%register.prompt.email" style="-fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #D6DCEF;" />
+                              <Label fx:id="lblErrorEmail" style="-fx-text-fill: #D32F2F; -fx-font-size: 10px;" />
+                           </children>
+                        </VBox>
+            
+                        
+                        <VBox fillWidth="false" spacing="2.0">
+                           <children>
+                              <Label fx:id="lblFieldPassword" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A5568;" text="%register.lbl.password" />
+                              <PasswordField fx:id="txtPassword" prefHeight="35.0" prefWidth="320.0" promptText="%register.prompt.password" style="-fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #D6DCEF;" />
+                              <Label fx:id="lblErrorPas" style="-fx-text-fill: #D32F2F; -fx-font-size: 10px;" />
+                           </children>
+                        </VBox>
+            
+                        
+                        <VBox fillWidth="false" spacing="2.0">
+                           <children>
+                              <Label fx:id="lblFieldConfirmPassword" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A5568;" text="%register.lbl.confirmPassword" />
+                              <PasswordField fx:id="txtConfirmPassword" prefHeight="35.0" prefWidth="320.0" promptText="%register.prompt.confirmPassword" style="-fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #D6DCEF;" />
+                              <Label fx:id="lblErrorConfirm" style="-fx-text-fill: #D32F2F; -fx-font-size: 10px;" />
+                           </children>
+                        </VBox>
+            
+                        
+                        <VBox spacing="2.0">
+                           <children>
+                              <Label fx:id="lblFieldFecha" style="-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #4A5568;" text="%register.lbl.fecha" />
+                              <DatePicker fx:id="dpFecha" prefHeight="35.0" prefWidth="250.0" promptText="%register.prompt.fecha" />
+                              <Label fx:id="lblErrorFn" style="-fx-text-fill: #D32F2F; -fx-font-size: 10px;" />
+                           </children>
+                        </VBox>
+            
+                       
+                        <VBox alignment="CENTER" spacing="10">
+                           <children>
+                              <HBox alignment="CENTER" spacing="15.0">
+                                 <children>
+                                    <Button fx:id="btnAbrirAvatar" mnemonicParsing="false" onAction="#handleToggleAvatarPanel" style="-fx-background-radius: 8;" text="%register.btn.avatar" />
+                                    <ImageView fx:id="imgPerfil" fitHeight="45.0" fitWidth="45.0" pickOnBounds="true" preserveRatio="true" />
+                                 </children>
+                              </HBox>
+                              <VBox fx:id="panelSeleccionAvatar" managed="false" style="-fx-background-color: #F8F9FA; -fx-background-radius: 10; -fx-padding: 10; -fx-border-color: #E0E0E0; -fx-border-radius: 10;" visible="false">
+                                 <children>
+                                    <FlowPane fx:id="flowAvatares" alignment="CENTER" hgap="10" prefWrapLength="300" vgap="10" />
+                                 </children>
+                              </VBox>
+                           </children>
+                        </VBox>
+            
+                        
+                        <Button fx:id="btnRegistrar" mnemonicParsing="false" onAction="#handleRegistrar" prefHeight="40.0" prefWidth="200.0" style="-fx-background-color: #4F6EF7; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8;" text="%register.btn.registrar">
+                           <VBox.margin>
+                              <Insets top="10.0" />
+                           </VBox.margin>
+                        </Button>
+                        
+                        
+                        <Hyperlink fx:id="linkLogin" onAction="#handleVolverLogin" style="-fx-text-fill: #4A6CF7; -fx-font-size: 12px;" text="%register.link.login" />
                      </children>
+                     <padding>
+                        <Insets bottom="30.0" left="35.0" right="35.0" top="30.0" />
+                     </padding>
                   </VBox>
-      
-                  
-                  <Button fx:id="btnRegistrar" mnemonicParsing="false" onAction="#handleRegistrar" prefHeight="40.0" prefWidth="200.0" style="-fx-background-color: #4F6EF7; -fx-text-fill: white; -fx-font-weight: bold; -fx-background-radius: 8;" text="%register.btn.registrar">
-                     <VBox.margin>
-                        <Insets top="10.0" />
-                     </VBox.margin>
-                  </Button>
-                  
-                  
-                  <Hyperlink fx:id="linkLogin" onAction="#handleVolverLogin" style="-fx-text-fill: #4A6CF7; -fx-font-size: 12px;" text="%register.link.login" />
-               </children>
-            </VBox>
-         </content>
-      </ScrollPane>
+               </content>
+            </ScrollPane>
+         </children>
+      </StackPane>
    </children>
 </AnchorPane>
