@@ -19,7 +19,7 @@ import app.SceneManager;
 
 public class RegistroController implements Initializable {
 
-    // Etiquetas descriptoras añadidas para los campos del formulario
+    
     @FXML private Label lblFieldNickname, lblFieldEmail, lblFieldPassword, lblFieldConfirmPassword, lblFieldFecha;
 
     @FXML private TextField txtNickname, txtEmail;
@@ -39,7 +39,7 @@ public class RegistroController implements Initializable {
         configurarValidacionFoco();
         cargarAvataresDesplegable();
         
-        // Carga la foto por defecto adjunta para que el ImageView no aparezca vacío al inicio
+       
         try {
             URL urlDefault = getClass().getResource("/resources/avatars/default_avatar.png");
             if (urlDefault != null) {
@@ -56,7 +56,7 @@ public class RegistroController implements Initializable {
         btnAbrirAvatar.setCursor(Cursor.HAND);
         linkLogin.setCursor(Cursor.HAND);
 
-        // Se ha modificado el BooleanBinding para quitar la validación obligatoria del avatar (avatarOk)
+        
         BooleanBinding formularioInvalido = Bindings.createBooleanBinding(() -> {
             boolean nickOk = User.checkNickName(txtNickname.getText());
             boolean emailOk = User.checkEmail(txtEmail.getText());
@@ -163,7 +163,7 @@ public class RegistroController implements Initializable {
                 return;
             }
 
-            // Si el usuario no seleccionó ningún avatar, se le asigna la ruta de la nueva imagen por defecto
+            
             if (avatarPathSeleccionado == null || avatarPathSeleccionado.isEmpty()) {
                 avatarPathSeleccionado = "src/resources/avatars/default_avatar.png";
             }

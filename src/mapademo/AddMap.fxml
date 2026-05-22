@@ -9,38 +9,53 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-
 <AnchorPane id="AnchorPane" prefHeight="400.0" prefWidth="600.0" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/25" fx:controller="mapademo.AddMapController">
    <children>
       <VBox fillWidth="false" layoutX="192.0" layoutY="51.0" prefHeight="600.0" prefWidth="650.0" spacing="15.0">
          <children>
-            <Label text="Añadir nuevo mapa">
+            <!-- TRADUCIDO: Título principal -->
+            <Label text="%addmap.lbl.titulo">
                <font>
                   <Font name="System Bold" size="24.0" />
                </font>
             </Label>
-            <Label text="Nombre del mapa" />
-            <TextField fx:id="txtNombre" prefHeight="26.0" prefWidth="254.0" promptText="Ejemplo: Valencia" />
-            <Label text="Imagen JPG" />
+            
+            <!-- TRADUCIDO: Nombre del mapa -->
+            <Label text="%addmap.lbl.nombre" />
+            <TextField fx:id="txtNombre" prefHeight="26.0" prefWidth="254.0" promptText="%addmap.prompt.nombre" />
+            
+            <!-- TRADUCIDO: Imagen JPG -->
+            <Label text="%addmap.lbl.imagen" />
             <HBox prefHeight="100.0" prefWidth="466.0" spacing="10.0">
                <children>
-                  <TextField fx:id="txtRutaImagen" editable="false" prefHeight="26.0" prefWidth="335.0" promptText="Selecciona una imagen JPG" />
-                  <Button mnemonicParsing="false" onAction="#seleccionarImagen" text="Seleccionar..." />
+                  <TextField fx:id="txtRutaImagen" editable="false" prefHeight="26.0" prefWidth="335.0" promptText="%addmap.prompt.imagen" />
+                  <Button mnemonicParsing="false" onAction="#seleccionarImagen" text="%addmap.btn.seleccionar" />
                </children>
             </HBox>
-            <Label text="Latitud mínima" />
-            <TextField fx:id="txtLatMin" prefWidth="250.0" promptText="Ejemplo: 39.4302" />
-            <Label text="Latitud máxima" />
-            <TextField fx:id="txtLatMax" prefWidth="250.0" promptText="Ejemplo: 39.5678" />
-            <Label text="Longitud mínima" />
-            <TextField fx:id="txtLonMin" prefWidth="250.0" promptText="Ejemplo: -0.4580" />
-            <Label text="Longitud máxima" />
-            <TextField fx:id="txtLonMax" prefWidth="250.0" promptText="Ejemplo: -0.3120" />
+            
+            <!-- TRADUCIDO: Latitud mínima -->
+            <Label text="%addmap.lbl.latMin" />
+            <TextField fx:id="txtLatMin" prefWidth="250.0" promptText="%addmap.prompt.latMin" />
+            
+            <!-- TRADUCIDO: Latitud máxima -->
+            <Label text="%addmap.lbl.latMax" />
+            <TextField fx:id="txtLatMax" prefWidth="250.0" promptText="%addmap.prompt.latMax" />
+            
+            <!-- TRADUCIDO: Longitud mínima -->
+            <Label text="%addmap.lbl.lonMin" />
+            <TextField fx:id="txtLonMin" prefWidth="250.0" promptText="%addmap.prompt.lonMin" />
+            
+            <!-- TRADUCIDO: Longitud máxima -->
+            <Label text="%addmap.lbl.lonMax" />
+            <TextField fx:id="txtLonMax" prefWidth="250.0" promptText="%addmap.prompt.lonMax" />
+            
             <Label fx:id="lblMensaje" style="-fx-text-fill: red;" />
+            
+            <!-- TRADUCIDO: Botones de acción -->
             <HBox alignment="CENTER_RIGHT" prefHeight="30.0" prefWidth="650.0" spacing="10.0">
                <children>
-                  <Button mnemonicParsing="false" onAction="#cancelar" text="Cancelar" />
-                  <Button mnemonicParsing="false" onAction="#guardarMapa" text="Guardar" />
+                  <Button mnemonicParsing="false" onAction="#cancelar" text="%addmap.btn.cancelar" />
+                  <Button mnemonicParsing="false" onAction="#guardarMapa" text="%addmap.btn.guardar" />
                </children>
             </HBox>
          </children>

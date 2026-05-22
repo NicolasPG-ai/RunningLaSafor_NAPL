@@ -1,8 +1,3 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package mapademo;
 
 import javafx.application.Application;
@@ -12,30 +7,36 @@ import upv.ipc.sportlib.SportActivityApp;
 import app.SceneManager;
 
 /**
- *
+ * Clase principal de arranque de la aplicación.
  * @author jose
  */
 public class MapaDemoApp extends Application {
     
     @Override
     public void start(Stage stage) throws Exception {
+
         SportActivityApp app = SportActivityApp.getInstance();
-    
-        // 2. Forzamos el acceso a los datos
-        // Esto obliga a la librería a crear sportactivity.db si no existe
+
+       
         int totalMapas = app.getMapRegions().size();
     
         System.out.println("✅ Accediendo a la base de datos...");
         System.out.println("✅ Se han encontrado " + totalMapas + " mapas predefinidos.");
         
+        
+        SceneManager.setPrimaryStage(stage);
 
-        SceneManager.init(stage);
-
-        stage.getIcons().add(new Image(getClass().getResourceAsStream("/resources/logo.png")));
+        try {
+            stage.getIcons().add(new Image(getClass().getResourceAsStream("/resources/logo.png")));
+        } catch (Exception e) {
+            System.out.println("⚠️ No se pudo cargar el icono de la aplicación (revisa la ruta).");
+        }
+        
         stage.setTitle("Running La Safor");
-        stage.setResizable(false);
+        stage.setResizable(true);
 
-        SceneManager.loadScene(SceneManager.INITIAL_SCENE);
+        
+        SceneManager.loadScene("/login/Login.fxml");
     }
 
     /**
@@ -44,5 +45,4 @@ public class MapaDemoApp extends Application {
     public static void main(String[] args) {
         launch(args);
     }
-    
 }

@@ -246,7 +246,44 @@ public class FXMLDocumentController implements Initializable {
             welcomeLabel.setText("Bienvenido");
             cargarAvatarUsuario();
         }
-    }
+
+        
+        
+        try {
+            User usuarioActivo = SportActivityApp.getInstance().getCurrentUser();
+            if (usuarioActivo != null) {
+                // 1. Forzar nombre de usuario actualizado de la BD
+                String nickBD = usuarioActivo.getNickName();
+                DatosCompartidos.nombreUsuario = nickBD;
+                menuPerfil.setText(nickBD);
+
+                // 2. Forzar lectura del Avatar del path actual del usuario en la BD
+                String pathBD = usuarioActivo.getAvatarPath();
+                if (pathBD != null && !pathBD.isEmpty()) {
+                    File file = new File(pathBD);
+                    if (file.exists()) {
+                        Image img = new Image(file.toURI().toString());
+                        DatosCompartidos.avatarElegido = img; // Sincroniza la caché global
+                        
+                        ImageView imgAvatar = new ImageView(img);
+                        imgAvatar.setFitWidth(24); // Tamaño ideal compacto de icono de menú
+                        imgAvatar.setFitHeight(24);
+                        imgAvatar.setPreserveRatio(true);
+                        menuPerfil.setGraphic(imgAvatar);
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Error recargando MenuButton: " + e.getMessage());
+        }
+    
+        
+        if (menuPerfil != null && menuPerfil.getItems().size() >= 3) {
+            menuPerfil.getItems().get(0).setOnAction(e -> abrirPerfil(new ActionEvent()));
+            menuPerfil.getItems().get(1).setOnAction(e -> abrirConfiguracion(new ActionEvent()));
+            menuPerfil.getItems().get(2).setOnAction(e -> logout(new ActionEvent()));
+        }
+    } 
 
     @FXML
     private void showPosition(MouseEvent event) {
@@ -406,7 +443,7 @@ public class FXMLDocumentController implements Initializable {
     @FXML
     private void abrirPerfil(ActionEvent event) {
         try {
-            SceneManager.loadScene("/mapademo/EditarPerfil.fxml");
+            SceneManager.loadScene("mapademo/EditarPerfil.fxml");
         } catch (Exception e) {
             e.printStackTrace();
             System.out.println("Error al cargar la pantalla de perfil.");
@@ -415,7 +452,7 @@ public class FXMLDocumentController implements Initializable {
 
     @FXML
     private void abrirConfiguracion(ActionEvent event) {
-        System.out.println("Abrir configuración");
+        SceneManager.loadScene("mapademo/Configuracion.fxml");
     }
 
     @FXML
@@ -485,19 +522,16 @@ public class FXMLDocumentController implements Initializable {
     }
     
     private void dibujarActividad(Activity activity) {
-        // ==========================================
-        // 1. DIBUJAR LA GRÁFICA DE ELEVACIÓN PRIMERO
-        // ==========================================
+        
         graficaElevacion.getData().clear(); 
         
         actividadSeleccionada = activity;
         
-        // ¡CORRECCIÓN! Forzamos a recalcular los ejes para que la montaña cambie de forma
+        
         ejeXDistancia.setAutoRanging(true);
         ejeYAltitud.setAutoRanging(true);
         
-        // ¡TRUCO DE ORO! Le decimos a JavaFX que NO fuerce el eje Y a empezar en 0.
-        // Así las montañas se verán con mucho más detalle y contraste.
+        
         ejeYAltitud.setForceZeroInRange(false);
         
         XYChart.Series<Number, Number> series = new XYChart.Series<>();
@@ -505,7 +539,7 @@ public class FXMLDocumentController implements Initializable {
         double distanciaAcumuladaMetros = 0.0;
         List<TrackPoint> puntos = activity.getTrackPoints();
         
-        // Lista para guardar los kilómetros de cada punto (necesaria para Tarea 11)
+        
         java.util.List<Double> distanciasKm = new java.util.ArrayList<>();
 
         if (puntos != null && !puntos.isEmpty()) {
@@ -516,16 +550,12 @@ public class FXMLDocumentController implements Initializable {
                 double kmActuales = distanciaAcumuladaMetros / 1000.0;
                 
                 series.getData().add(new XYChart.Data<>(kmActuales, puntoActual.getElevation()));
-                distanciasKm.add(kmActuales); // Guardamos la correspondencia de km
-                
+                distanciasKm.add(kmActuales);                 
                 puntoAnterior = puntoActual;
             }
         }
         graficaElevacion.getData().add(series);
 
-        // ==========================================
-        // 2. DIBUJAR LA RUTA EN EL MAPA VISUAL (TAREA 12 - Mapa de calor)
-        // ==========================================
         MapRegion region = activity.getSuggestedMap();
 
         if (region == null) {
@@ -533,23 +563,21 @@ public class FXMLDocumentController implements Initializable {
             return;
         }
 
-        // Carga el mapa
+        
         buildMap(new File(region.getImagePath()));
         Image imagenMapa = new Image(new File(region.getImagePath()).toURI().toString());
 
-        // Limpieza de líneas anteriores (Polyline del código viejo, Circle, y Line del nuevo mapa de calor)
+        
         mapPane.getChildren().removeIf(node -> node instanceof Text || node instanceof Circle || node instanceof javafx.scene.shape.Line);
 
-        // Proyección
+       
         MapProjection projection = new MapProjection(region, imagenMapa.getWidth(), imagenMapa.getHeight());
         proyeccionActual = projection;
-        // --- INICIO CÓDIGO MAPA DE CALOR ---
         
-        // 1. Buscamos la velocidad máxima y mínima para crear nuestra escala
         double minSpeed = Double.MAX_VALUE;
         double maxSpeed = Double.MIN_VALUE;
 
-        // Necesitamos al menos 2 puntos para poder calcular velocidades
+        
         if (puntos != null && puntos.size() > 1) {
             for (int i = 0; i < puntos.size() - 1; i++) {
                 double velocidadSegmento = puntos.get(i).speedTo(puntos.get(i+1));
@@ -557,10 +585,10 @@ public class FXMLDocumentController implements Initializable {
                 if (velocidadSegmento > maxSpeed) maxSpeed = velocidadSegmento;
             }
 
-            // Evitamos división por cero si la ruta es totalmente plana o velocidad constante
+           
             if (maxSpeed == minSpeed) maxSpeed = minSpeed + 1.0;
 
-            // 2. Dibujamos cada pequeño segmento con su color
+           
             for (int i = 0; i < puntos.size() - 1; i++) {
                 TrackPoint tp1 = puntos.get(i);
                 TrackPoint tp2 = puntos.get(i+1);
@@ -569,45 +597,40 @@ public class FXMLDocumentController implements Initializable {
                 Point2D p2 = projection.project(tp2);
 
                 javafx.scene.shape.Line segmento = new javafx.scene.shape.Line(p1.getX(), p1.getY(), p2.getX(), p2.getY());
-                segmento.setStrokeWidth(4); // Un poco más grueso para que se vea bien el color
+                segmento.setStrokeWidth(4);
                 segmento.setStrokeLineCap(javafx.scene.shape.StrokeLineCap.ROUND);
 
                 double velocidad = tp1.speedTo(tp2);
                 
-                // Calculamos en qué punto de la escala (de 0.0 a 1.0) está esta velocidad
+                
                 double normalizado = (velocidad - minSpeed) / (maxSpeed - minSpeed);
 
-                // Interpolamos: 0.0 (lento) será ROJO, 1.0 (rápido) será VERDE
                 Color colorTramo = Color.RED.interpolate(Color.GREEN, normalizado);
                 segmento.setStroke(colorTramo);
 
                 mapPane.getChildren().add(segmento);
             }
         }
-        // --- FIN CÓDIGO MAPA DE CALOR ---
-
+        
         Point2D pInicio = projection.project(activity.getStartPoint());
         Point2D pFin = projection.project(activity.getEndPoint());
 
         Circle cInicio = new Circle(pInicio.getX(), pInicio.getY(), 7, Color.GREEN);
         Circle cFin = new Circle(pFin.getX(), pFin.getY(), 7, Color.RED);
         
-        // ==========================================
-        // 3. TAREA 11: INTERACTIVIDAD GRÁFICA -> MAPA
-        // ==========================================
-        // Creamos el "puntero" que se moverá por la ruta persiguiendo al ratón
+        
         Circle marcadorInteractivo = new Circle(0, 0, 8, Color.ORANGE);
         marcadorInteractivo.setStroke(Color.WHITE);
         marcadorInteractivo.setStrokeWidth(2);
-        marcadorInteractivo.setVisible(false); // Oculto hasta que el ratón entre en la gráfica
+        marcadorInteractivo.setVisible(false); 
 
-        // Añadimos las chinchetas y el marcador al mapa (las líneas ya se añadieron en el bucle)
+       
         mapPane.getChildren().addAll(cInicio, cFin, marcadorInteractivo);
         pintarAnotaciones(activity, projection);
         
-        // Evento: Mover el ratón por la gráfica
+        
         graficaElevacion.setOnMouseMoved(event -> {
-            // Convertimos la posición del ratón en la pantalla a Kilómetros (Eje X)
+            
             double ratonX = event.getX();
             double xEnEjeLocal = ejeXDistancia.sceneToLocal(graficaElevacion.localToScene(ratonX, 0)).getX();
             Number kmSeleccionado = ejeXDistancia.getValueForDisplay(xEnEjeLocal);
@@ -615,7 +638,7 @@ public class FXMLDocumentController implements Initializable {
             if (kmSeleccionado != null && !puntos.isEmpty()) {
                 double targetKm = kmSeleccionado.doubleValue();
                 
-                // Buscamos cuál es el TrackPoint más cercano a los kilómetros apuntados por el ratón
+               
                 int indiceMasCercano = 0;
                 double diferenciaMinima = Double.MAX_VALUE;
                 
@@ -627,7 +650,7 @@ public class FXMLDocumentController implements Initializable {
                     }
                 }
                 
-                // Traducimos el punto GPS exacto a píxeles y movemos nuestro círculo naranja ahí
+               
                 TrackPoint tpCercano = puntos.get(indiceMasCercano);
                 Point2D pixel = projection.project(tpCercano);
                 marcadorInteractivo.setCenterX(pixel.getX());
@@ -636,14 +659,12 @@ public class FXMLDocumentController implements Initializable {
             }
         });
 
-        // Evento: Cuando sacas el ratón de la gráfica, el círculo naranja desaparece
+        
         graficaElevacion.setOnMouseExited(event -> {
             marcadorInteractivo.setVisible(false);
         });
 
-        // ==========================================
-        // 4. CENTRAR LA VISTA DEL SCROLLPANE
-        // ==========================================
+        
         double centroX = (pInicio.getX() + pFin.getX()) / 2;
         double centroY = (pInicio.getY() + pFin.getY()) / 2;
         map_scrollpane.setHvalue(centroX / imagenMapa.getWidth());
@@ -774,7 +795,7 @@ public class FXMLDocumentController implements Initializable {
                 return Color.web(colorTexto);
             }
         } catch (Exception e) {
-            // Si el color guardado no es válido, usamos el color por defecto
+           
         }
 
         return colorDefecto;
@@ -1006,13 +1027,13 @@ public class FXMLDocumentController implements Initializable {
         });
     }
     @FXML
-    private void abrirHistorialSesiones(ActionEvent event) {
-        SceneManager.loadScene("/mapademo/Historial.fxml");
+        private void abrirHistorialSesiones(ActionEvent event) {
+        SceneManager.loadScene("mapademo/Historial.fxml");
     }
     
     @FXML
     private void abrirAddMap(ActionEvent event) {
-        SceneManager.loadScene("/mapademo/AddMap.fxml");
+        SceneManager.loadScene("mapademo/AddMap.fxml");
     }
     
     private void mostrarError(String mensaje) {
@@ -1022,5 +1043,7 @@ public class FXMLDocumentController implements Initializable {
         alert.setContentText(mensaje);
         alert.showAndWait();
     }
-
+    
+    
+    
 }

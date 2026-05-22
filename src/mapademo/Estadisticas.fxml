@@ -10,7 +10,8 @@
    <children>
       <VBox alignment="CENTER" layoutX="30.0" layoutY="30.0" spacing="20.0" AnchorPane.leftAnchor="30.0" AnchorPane.rightAnchor="30.0" AnchorPane.topAnchor="30.0">
          <children>
-            <Label fx:id="lblNombreRuta" text="Nombre de la Ruta" textFill="#deff9a">
+            
+            <Label fx:id="lblNombreRuta" text="%stats.lbl.nombreRutaDefecto" textFill="#deff9a">
                <font>
                   <Font name="System Bold" size="24.0" />
                </font>
@@ -19,7 +20,8 @@
                <children>
                   <HBox alignment="CENTER_LEFT" spacing="15.0">
                      <children>
-                        <Label prefWidth="110.0" text="Distancia:" textFill="#b3b3b3">
+                        
+                        <Label prefWidth="110.0" text="%stats.lbl.distancia" textFill="#b3b3b3">
                            <font><Font size="16.0" /></font>
                         </Label>
                         <Label fx:id="lblDistancia" text="-- km" textFill="WHITE">
@@ -29,7 +31,8 @@
                   </HBox>
                   <HBox alignment="CENTER_LEFT" spacing="15.0">
                      <children>
-                        <Label prefWidth="110.0" text="Duración:" textFill="#b3b3b3">
+                        
+                        <Label prefWidth="110.0" text="%stats.lbl.duracion" textFill="#b3b3b3">
                            <font><Font size="16.0" /></font>
                         </Label>
                         <Label fx:id="lblDuracion" text="--:--:--" textFill="WHITE">
@@ -39,7 +42,8 @@
                   </HBox>
                   <HBox alignment="CENTER_LEFT" spacing="15.0">
                      <children>
-                        <Label prefWidth="110.0" text="Velocidad:" textFill="#b3b3b3">
+                        
+                        <Label prefWidth="110.0" text="%stats.lbl.velocidad" textFill="#b3b3b3">
                            <font><Font size="16.0" /></font>
                         </Label>
                         <Label fx:id="lblVelocidad" text="-- km/h" textFill="#deff9a">
@@ -49,7 +53,8 @@
                   </HBox>
                   <HBox alignment="CENTER_LEFT" spacing="15.0">
                      <children>
-                        <Label prefWidth="110.0" text="Ritmo:" textFill="#b3b3b3">
+                        
+                        <Label prefWidth="110.0" text="%stats.lbl.ritmo" textFill="#b3b3b3">
                            <font><Font size="16.0" /></font>
                         </Label>
                         <Label fx:id="lblRitmo" text="-- min/km" textFill="#deff9a">
@@ -59,7 +64,8 @@
                   </HBox>
                   <HBox alignment="CENTER_LEFT" spacing="15.0">
                      <children>
-                        <Label prefWidth="110.0" text="Desnivel (+):" textFill="#b3b3b3">
+                        
+                        <Label prefWidth="110.0" text="%stats.lbl.desnivelPos" textFill="#b3b3b3">
                            <font><Font size="16.0" /></font>
                         </Label>
                         <Label fx:id="lblDesnivelPositivo" text="-- m" textFill="#deff9a">
@@ -69,7 +75,8 @@
                   </HBox>
                   <HBox alignment="CENTER_LEFT" spacing="15.0">
                      <children>
-                        <Label prefWidth="110.0" text="Desnivel (-):" textFill="#b3b3b3">
+                        
+                        <Label prefWidth="110.0" text="%stats.lbl.desnivelNeg" textFill="#b3b3b3">
                            <font><Font size="16.0" /></font>
                         </Label>
                         <Label fx:id="lblDesnivelNegativo" text="-- m" textFill="#ffb3b3">

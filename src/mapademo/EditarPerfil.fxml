@@ -16,7 +16,8 @@
    <children>
       <AnchorPane layoutX="100.0" layoutY="50.0" prefHeight="500.0" prefWidth="600.0" style="-fx-background-color: #F4F4F4; -fx-background-radius: 5;" AnchorPane.bottomAnchor="50.0" AnchorPane.leftAnchor="100.0" AnchorPane.rightAnchor="100.0" AnchorPane.topAnchor="50.0">
          <children>
-            <Label alignment="CENTER" layoutY="30.0" text="Modificar el Perfil" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="30.0">
+            
+            <Label alignment="CENTER" layoutY="30.0" text="%perfil.titulo" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="30.0">
                <font>
                   <Font size="28.0" />
                </font>
@@ -25,7 +26,8 @@
             <VBox alignment="TOP_CENTER" layoutX="40.0" layoutY="120.0" prefWidth="200.0" spacing="15.0">
                <children>
                   <ImageView fx:id="avatar" fitHeight="120.0" fitWidth="120.0" pickOnBounds="true" preserveRatio="true" />
-                  <Button fx:id="cambiarAvatar" mnemonicParsing="false" onAction="#handleToggleAvatarPanel" text="Cambiar avatar" />
+                  
+                  <Button fx:id="cambiarAvatar" mnemonicParsing="false" onAction="#handleToggleAvatarPanel" text="%perfil.btn.avatar" />
                   
                   <VBox fx:id="panelSeleccionAvatar" managed="false" visible="false" style="-fx-border-color: #cccccc; -fx-border-radius: 5; -fx-padding: 5; -fx-background-color: white;">
                      <children>
@@ -39,13 +41,15 @@
                <children>
                   <VBox spacing="2.0">
                      <children>
-                        <Label text="Nombre" />
+                        
+                        <Label text="%perfil.lbl.nombre" />
                         <TextField fx:id="nombre" />
                      </children>
                   </VBox>
                   <VBox spacing="2.0">
                      <children>
-                        <Label text="Correo" />
+                        
+                        <Label text="%perfil.lbl.correo" />
                         <TextField fx:id="correo" />
                         <Label fx:id="lblErrorCorreo" textFill="#d32f2f">
                            <font>
@@ -56,7 +60,8 @@
                   </VBox>
                   <VBox spacing="2.0">
                      <children>
-                        <Label text="Contraseña" />
+                        
+                        <Label text="%perfil.lbl.contrasena" />
                         <PasswordField fx:id="contraseña" />
                         <Label fx:id="lblErrorPass" textFill="#d32f2f">
                            <font>
@@ -67,7 +72,8 @@
                   </VBox>
                   <VBox spacing="2.0">
                      <children>
-                        <Label text="Fecha de nacimiento" />
+                        
+                        <Label text="%perfil.lbl.fecha" />
                         <DatePicker fx:id="fecha" prefWidth="280.0" />
                         <Label fx:id="lblErrorFecha" textFill="#d32f2f">
                            <font>
@@ -81,8 +87,9 @@
             
             <HBox alignment="BOTTOM_RIGHT" layoutX="400.0" layoutY="430.0" spacing="15.0" AnchorPane.bottomAnchor="30.0" AnchorPane.rightAnchor="40.0">
                <children>
-                  <Button fx:id="cancelar" mnemonicParsing="false" onAction="#handleCancelar" prefWidth="80.0" text="Cancelar" />
-                  <Button fx:id="guardar" mnemonicParsing="false" onAction="#handleGuardar" prefWidth="80.0" text="Guardar" />
+                  
+                  <Button fx:id="cancelar" mnemonicParsing="false" onAction="#handleCancelar" prefWidth="80.0" text="%perfil.btn.cancelar" />
+                  <Button fx:id="guardar" mnemonicParsing="false" onAction="#handleGuardar" prefWidth="80.0" text="%perfil.btn.guardar" />
                </children>
             </HBox>
          </children>

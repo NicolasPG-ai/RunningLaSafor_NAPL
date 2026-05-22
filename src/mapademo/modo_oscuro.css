@@ -1,0 +1,66 @@
+/*
+Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
+Click nbfs://nbhost/SystemFileSystem/Templates/Other/CascadeStyleSheet.css to edit this template
+*/
+/* 
+    Created on : 21 may 2026, 19:54:40
+    Author     : npere
+*/
+
+/* Estilo general oscuro */
+.root {
+    -fx-background-color: #121214;
+    -fx-font-family: "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+/* Barra de Menú Superior en Modo Oscuro */
+.menu-bar {
+    -fx-background-color: #1A1A1E;
+    -fx-border-color: #2A2A32;
+    -fx-border-width: 0 0 1 0;
+}
+
+.menu-bar .label {
+    -fx-text-fill: #E1E1E6;
+    -fx-font-weight: bold;
+}
+
+.menu:hover, .menu-item:focused {
+    -fx-background-color: #2A2A32;
+}
+
+/* Botones en Modo Oscuro (Naranja Deportivo / Eléctrico) */
+.button {
+    -fx-background-color: #FF79C6;
+    -fx-text-fill: #121214;
+    -fx-font-weight: bold;
+    -fx-background-radius: 5px;
+    -fx-padding: 8px 15px;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #FF92DF;
+}
+
+/* Etiquetas de texto en Modo Oscuro */
+.label {
+    -fx-text-fill: #E1E1E6;
+    -fx-font-size: 13px;
+}
+
+/* Estilo para los gráficos en Modo Oscuro */
+.chart {
+    -fx-padding: 10px;
+    -fx-background-color: #1A1A1E;
+    -fx-background-radius: 8px;
+}
+
+.chart-plot-background {
+    -fx-background-color: #202024;
+}
+
+.axis {
+    -fx-tick-label-fill: #A4A4A4;
+    -fx-axis-label-fill: #E1E1E6;
+}

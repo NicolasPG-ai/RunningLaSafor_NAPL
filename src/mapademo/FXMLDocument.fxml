@@ -30,7 +30,8 @@
                   <VBox>
                      <children>
                         <ListView fx:id="map_listview" onMouseClicked="#listClicked" prefHeight="399.0" prefWidth="87.0" VBox.vgrow="ALWAYS" />
-                        <Button fx:id="btnVerEstadisticas" mnemonicParsing="false" onAction="#verEstadisticasActividad" text="Ver estadísticas" />
+                        
+                        <Button fx:id="btnVerEstadisticas" mnemonicParsing="false" onAction="#verEstadisticasActividad" text="%main.btn.verEstadisticas" />
                      </children>
                   </VBox>
                   
@@ -52,15 +53,17 @@
                         
                         <AreaChart fx:id="graficaElevacion" animated="false" createSymbols="false" legendVisible="false" prefHeight="200.0" VBox.vgrow="NEVER">
                           <xAxis>
-                            <NumberAxis fx:id="ejeXDistancia" label="Distancia (km)" />
+                            
+                            <NumberAxis fx:id="ejeXDistancia" label="%main.chart.ejeX" />
                           </xAxis>
                           <yAxis>
-                            <NumberAxis fx:id="ejeYAltitud" label="Altitud (m)" />
+                            
+                            <NumberAxis fx:id="ejeYAltitud" label="%main.chart.ejeY" />
                           </yAxis>
                         </AreaChart>
                      </children>
                   </VBox>
-                  </items>
+               </items>
             </SplitPane>
          </children>
       </VBox>
@@ -70,37 +73,43 @@
          <children>
             <MenuBar>
               <menus>
-                <Menu mnemonicParsing="false" text="Actividad">
+               
+                <Menu mnemonicParsing="false" text="%main.menu.actividad">
                   <items>
-                    <MenuItem mnemonicParsing="false" onAction="#importarGPX" text="Importar GPX" />
-                        <MenuItem mnemonicParsing="false" onAction="#abrirResumenMensual" text="Resumen mensual" />
-                        <MenuItem mnemonicParsing="false" onAction="#abrirHistorialSesiones" text="Historial" />
+                    <MenuItem mnemonicParsing="false" onAction="#importarGPX" text="%main.item.importarGPX" />
+                    <MenuItem mnemonicParsing="false" onAction="#abrirResumenMensual" text="%main.item.resumenMensual" />
+                    <MenuItem mnemonicParsing="false" onAction="#abrirHistorialSesiones" text="%main.item.historial" />
                   </items>
                 </Menu>
-                <Menu mnemonicParsing="false" text="Mapas">
+               
+                <Menu mnemonicParsing="false" text="%main.menu.mapas">
                   <items>
-                    <MenuItem mnemonicParsing="false" onAction="#cambiarMapa" text="Cambiar mapa" />
-                        <MenuItem mnemonicParsing="false" onAction="#abrirAddMap" text="Añadir mapa" />
+                    <MenuItem mnemonicParsing="false" onAction="#cambiarMapa" text="%main.item.cambiarMapa" />
+                    <MenuItem mnemonicParsing="false" onAction="#abrirAddMap" text="%main.item.anadirMapa" />
                   </items>
                 </Menu>
-                <Menu mnemonicParsing="false" text="Ayuda">
+               
+                <Menu mnemonicParsing="false" text="%main.menu.ayuda">
                   <items>
-                    <MenuItem mnemonicParsing="false" onAction="#about" text="Acerca de" />
+                    <MenuItem mnemonicParsing="false" onAction="#about" text="%main.item.acercaDe" />
                   </items>
                 </Menu>
               </menus>
             </MenuBar>
-            <Label fx:id="welcomeLabel" alignment="CENTER" prefWidth="600.0" style="-fx-text-fill: #1f2937; -fx-font-family: System Bold; -fx-font-size: 22;" text="Bienvenido" />
+           
+            <Label fx:id="welcomeLabel" alignment="CENTER" prefWidth="600.0" style="-fx-text-fill: #1f2937; -fx-font-family: System Bold; -fx-font-size: 22;" text="%main.lbl.bienvenido" />
             <Region HBox.hgrow="ALWAYS" />
-            <Label text="Zoom" />
+           
+            <Label text="%main.lbl.zoom" />
             <Button mnemonicParsing="false" onAction="#zoomOut" text="-" />
             <Slider fx:id="zoom_slider" HBox.hgrow="SOMETIMES" />
             <Button layoutX="10.0" layoutY="10.0" mnemonicParsing="false" onAction="#zoomIn" text="+" />
+            
             <MenuButton fx:id="menuPerfil" mnemonicParsing="false">
               <items>
-                <MenuItem mnemonicParsing="false" onAction="#abrirPerfil" text="Mi perfil" />
-                  <MenuItem mnemonicParsing="false" onAction="#abrirConfiguracion" text="Configuración" />
-                <MenuItem mnemonicParsing="false" onAction="#logout" text="Cerrar sesión" />
+                <MenuItem mnemonicParsing="false" onAction="#abrirPerfil" text="%main.item.miPerfil" />
+                <MenuItem mnemonicParsing="false" onAction="#abrirConfiguracion" text="%main.item.configuracion" />
+                <MenuItem mnemonicParsing="false" onAction="#logout" text="%main.item.cerrarSesion" />
               </items>
             </MenuButton>
          </children>
@@ -112,7 +121,8 @@
    <bottom>
       <HBox alignment="CENTER_RIGHT" BorderPane.alignment="CENTER">
          <children>
-            <Label fx:id="mousePosition" minHeight="-Infinity" minWidth="-Infinity" text="SceneX:     ScenY:     " wrapText="true" HBox.hgrow="ALWAYS" />
+            
+            <Label fx:id="mousePosition" minHeight="-Infinity" minWidth="-Infinity" text="%main.lbl.posicionInicial" wrapText="true" HBox.hgrow="ALWAYS" />
          </children>
          <BorderPane.margin>
             <Insets bottom="6.0" left="6.0" right="6.0" top="6.0" />

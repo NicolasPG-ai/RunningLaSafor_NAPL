@@ -36,15 +36,15 @@ public class ResumenMensualController implements Initializable {
     public void initialize(URL url, ResourceBundle rb) {
         app = SportActivityApp.getInstance();
 
-        // 1. Rellenar el ComboBox de Meses en español
+        
         for (Month m : Month.values()) {
             cbMes.getItems().add(m.getDisplayName(TextStyle.FULL, new Locale("es", "ES")));
         }
         
-        // 2. Rellenar el ComboBox de Años (ejemplo 2024-2026)
+        
         cbAnio.setItems(FXCollections.observableArrayList(2024, 2025, 2026));
 
-        // 3. Seleccionar por defecto el mes y año actuales
+       
         List<Activity> actividades = app.getUserActivities();
 
         if (actividades != null && !actividades.isEmpty()) {
@@ -57,7 +57,7 @@ public class ResumenMensualController implements Initializable {
             cbAnio.getSelectionModel().select(Integer.valueOf(hoy.getYear()));
         }
 
-        // 4. Calcular el resumen inicial
+        
         actualizarResumen();
     }
 
@@ -70,18 +70,18 @@ public class ResumenMensualController implements Initializable {
         User usuario = app.getCurrentUser();
         if (usuario == null) return;
 
-        // Obtener selección del usuario
+        
         int mesBusqueda = cbMes.getSelectionModel().getSelectedIndex() + 1;
         int anioBusqueda = cbAnio.getValue();
 
-        // Variables para acumular
+        
         double sumaMetros = 0;
         long sumaSegundos = 0;
         double sumaDesnivelPositivo = 0;
         double sumaDesnivelNegativo = 0;
         int contador = 0;
 
-        // Recuperar TODAS las actividades del usuario
+       
         List<Activity> actividades = app.getUserActivities();
         
         if (actividades == null) {
@@ -91,7 +91,7 @@ public class ResumenMensualController implements Initializable {
         for (Activity a : actividades) {
             LocalDate fechaActividad = a.getStartTime().toLocalDate();
 
-            // Filtrar por Mes y Año
+           
             if (fechaActividad.getMonthValue() == mesBusqueda && fechaActividad.getYear() == anioBusqueda) {
                 sumaMetros += a.getTotalDistance();
                 sumaSegundos += a.getDuration().getSeconds();
@@ -101,16 +101,14 @@ public class ResumenMensualController implements Initializable {
             }
         }
 
-        // --- MOSTRAR RESULTADOS ---
-        
-        // 1. Número de sesiones
+       
         lblNumActividades.setText(String.valueOf(contador));
 
-        // 2. Distancia Total (Km)
+       
         double totalKm = sumaMetros / 1000.0;
         lblDistanciaTotal.setText(String.format("%.2f km", totalKm));
 
-        // 3. Tiempo Total (Formato HH:mm:ss)
+       
         long h = sumaSegundos / 3600;
         long m = (sumaSegundos % 3600) / 60;
         long s = sumaSegundos % 60;
@@ -118,7 +116,7 @@ public class ResumenMensualController implements Initializable {
         lblDesnivelPositivo.setText(String.format("%.0f m", sumaDesnivelPositivo));
         lblDesnivelNegativo.setText(String.format("%.0f m", sumaDesnivelNegativo));
 
-        // 4. Ritmo Medio Mensual (min/km)
+        
         if (contador > 0 && totalKm > 0) {
             double ritmoMinutosTotal = (sumaSegundos / 60.0) / totalKm;
             int rMin = (int) ritmoMinutosTotal;

@@ -58,7 +58,7 @@ public class HistorialController implements Initializable {
     @FXML
     private Label lblTiempoTotal;
     
-    // Formato de hora consultado con IA
+    
     private static final DateTimeFormatter FORMATO_FECHA_HORA =
         DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
     
@@ -78,7 +78,7 @@ public class HistorialController implements Initializable {
         ObservableList<Session> datos = FXCollections.observableArrayList(sesiones);
         tablaSesiones.setItems(datos);
 
-// Configurar columnas
+
         colInicio.setCellValueFactory(c ->
             new SimpleStringProperty(
                 c.getValue().getStartTime().format(FORMATO_FECHA_HORA)
@@ -107,7 +107,7 @@ public class HistorialController implements Initializable {
         colAnotaciones.setCellValueFactory(c ->
             new SimpleIntegerProperty(c.getValue().getAnnotationsCreated()).asObject());
 
-        // Totales
+        
         lblTotalSesiones.setText("" + sesiones.size());
         lblTotalImportadas.setText("" + sesiones.stream().mapToInt(Session::getImportedActivities).sum());
         lblTotalVistas.setText("" + sesiones.stream().mapToInt(Session::getViewedActivities).sum());

@@ -13,62 +13,95 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.Cursor;
 import app.SceneManager;
+import java.io.File;
 
-// Imports de la librería proporcionada
+
 import upv.ipc.sportlib.SportActivityApp;
 import upv.ipc.sportlib.User;
 
 public class EditarPerfilController implements Initializable {
 
-    @FXML private TextField nombre; // Nickname (No editable)
-    @FXML private TextField correo; // Email
-    @FXML private PasswordField contraseña; // Password
-    @FXML private DatePicker fecha; // BirthDate
+    @FXML private TextField nombre; 
+    @FXML private TextField correo; 
+    @FXML private PasswordField contraseña; 
+    @FXML private DatePicker fecha; 
     
     @FXML private Label lblErrorCorreo;
+    @FXML private ResourceBundle resources;
     @FXML private Label lblErrorPass;
     @FXML private Label lblErrorFecha;
 
-    @FXML private ImageView avatar; // Avatar actual
+    @FXML private ImageView avatar; 
     @FXML private Button cambiarAvatar;
     @FXML private Button cancelar;
     @FXML private Button guardar;
     
-    // Panel de selección de avatares
+    
     @FXML private VBox panelSeleccionAvatar;
     @FXML private FlowPane flowAvatares;
 
-    // Guardaremos la ruta si el usuario selecciona una nueva imagen
+    
     private String avatarPathSeleccionado = null; 
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        SportActivityApp app = SportActivityApp.getInstance(); 
-        User user = app.getCurrentUser(); 
+        
+        this.resources = rb;
 
-        if (user != null) {
-            nombre.setText(user.getNickName()); 
-            nombre.setEditable(false);
-            nombre.setStyle("-fx-text-fill: gray; -fx-background-color: #e0e0e0;");
+        try {
+            SportActivityApp app = SportActivityApp.getInstance();
+            User usuarioActual = app.getCurrentUser();
 
-            correo.setText(user.getEmail());
-            contraseña.setText(""); 
-            fecha.setValue(user.getBirthDate());
-            
-            if (user.getAvatar() != null) {
-                avatar.setImage(user.getAvatar());
-                avatarPathSeleccionado = user.getAvatarPath(); 
+            if (usuarioActual != null) {
+                
+                nombre.setText(usuarioActual.getNickName());
+                nombre.setEditable(false); 
+                nombre.setDisable(true); 
+                nombre.setStyle("-fx-background-color: #EAEAEA; -fx-text-fill: #666666; -fx-opacity: 0.9;");
+
+               
+                correo.setText(usuarioActual.getEmail());
+                fecha.setValue(usuarioActual.getBirthDate());
+
+                
+                String pathAvatarActual = usuarioActual.getAvatarPath();
+                if (pathAvatarActual != null && !pathAvatarActual.isEmpty()) {
+                    try {
+                        File file = new File(pathAvatarActual);
+                        if (file.exists()) {
+                            avatar.setImage(new Image(file.toURI().toString()));
+                        }
+                    } catch (Exception e) {
+                        System.err.println("No se pudo cargar el archivo de avatar actual: " + pathAvatarActual);
+                    }
+                }
             }
+        } catch (Exception e) {
+            e.printStackTrace();
         }
 
-        // Configuración de cursores interactivos
+        
+        configurarValidacionFoco();
+        cargarAvataresDesplegable();
+        
         guardar.setCursor(Cursor.HAND);
         cancelar.setCursor(Cursor.HAND);
         cambiarAvatar.setCursor(Cursor.HAND);
+    }
 
-        cargarAvataresDesplegable();
-        configurarValidacionFoco();
-    } 
+    private void validarFormulario() {
+        boolean correoValido = correo.getText().contains("@"); 
+        
+        if (!correoValido) {
+            if (resources != null && resources.containsKey("perfil.err.correo")) {
+                lblErrorCorreo.setText(resources.getString("perfil.err.correo"));
+            } else {
+                lblErrorCorreo.setText("Formato de email incorrecto.");
+            }
+        } else {
+            lblErrorCorreo.setText("");
+        }
+    }
 
     private void configurarValidacionFoco() {
         correo.focusedProperty().addListener((obs, old, isFocused) -> {
@@ -86,7 +119,7 @@ public class EditarPerfilController implements Initializable {
                 SportActivityApp app = SportActivityApp.getInstance();
                 User user = app.getCurrentUser();
                 
-                // Validación proactiva al perder el foco si escribe su contraseña vieja
+                
                 if (user != null && contraseña.getText().trim().equals(user.getPassword())) {
                     lblErrorPass.setStyle("-fx-text-fill: #D32F2F;"); // Forzar color rojo
                     lblErrorPass.setText("Estás introduciendo la misma contraseña actual.");
@@ -145,64 +178,98 @@ public class EditarPerfilController implements Initializable {
     }
 
     @FXML
-    private void handleGuardar(ActionEvent event) {
-        SportActivityApp app = SportActivityApp.getInstance();
-        User user = app.getCurrentUser();
-        
-        lblErrorCorreo.setText("");
-        lblErrorPass.setText("");
-        lblErrorFecha.setText("");
+private void handleGuardar(ActionEvent event) {
+   
+    lblErrorCorreo.setText("");
+    lblErrorPass.setText("");
+    lblErrorFecha.setText("");
 
-        String nuevoEmail = correo.getText().trim();
-        String nuevaPass = contraseña.getText().trim();
-        LocalDate nuevaFecha = fecha.getValue();
-        
-        boolean hayErrores = false;
+    boolean hayErrores = false;
+    String passFinal = "";
+    String nuevoEmail = "";
+    LocalDate nuevaFecha = null;
+    String avatarFinalPath = "";
+    SportActivityApp app = null;
+    User usuarioActual = null;
 
-        // Validar Email
-        if (nuevoEmail.isEmpty() || !User.checkEmail(nuevoEmail)) {
-            lblErrorCorreo.setText("Email no válido.");
+    try {
+        app = SportActivityApp.getInstance();
+        usuarioActual = app.getCurrentUser();
+        
+        if (usuarioActual == null) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error", "No hay ningún usuario activo.");
+            return;
+        }
+
+        
+        nuevoEmail = correo.getText().trim();
+        if (nuevoEmail.isEmpty() || !User.validateEmail(nuevoEmail)) {
+            lblErrorCorreo.setText("Formato de correo inválido.");
             hayErrores = true;
         }
 
-        // NUEVA LÓGICA DE CONTROL DE CONTRASEÑA REPETIDA
-        String passFinal = user.getPassword(); 
-        if (!nuevaPass.isEmpty()) {
-            if (nuevaPass.equals(user.getPassword())) { // <--- COMPROBACIÓN AQUÍ
-                lblErrorPass.setStyle("-fx-text-fill: #D32F2F;"); // Nos aseguramos de que pinte en rojo
-                lblErrorPass.setText("No puedes usar la misma contraseña que ya tienes.");
-                hayErrores = true;
-            } else if (!User.checkPassword(nuevaPass)) {
-                lblErrorPass.setStyle("-fx-text-fill: #D32F2F;");
-                lblErrorPass.setText("No cumple requisitos de seguridad.");
+        
+        String nuevaPass = contraseña.getText();
+        passFinal = usuarioActual.getPassword(); 
+
+        if (nuevaPass != null && !nuevaPass.isEmpty()) {
+            if (!User.validatePassword(nuevaPass)) {
+                lblErrorPass.setText("Contraseña inválida (mín. 6 caracteres, 1 mayúscula, 1 número).");
                 hayErrores = true;
             } else {
                 passFinal = nuevaPass; 
             }
         }
 
-        // Validar Fecha de Nacimiento
+        
+        nuevaFecha = fecha.getValue();
         if (nuevaFecha == null || !User.isOlderThan(nuevaFecha, 12)) {
             lblErrorFecha.setText("Debes ser mayor de 12 años.");
             hayErrores = true;
         }
 
-        if (!hayErrores) {
-            try {
-                boolean ok = app.updateCurrentUser(nuevoEmail, passFinal, nuevaFecha, avatarPathSeleccionado);
-                
-                if (ok) {
-                    mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "¡Perfil actualizado correctamente!");
-                    SceneManager.loadScene("/mapademo/FXMLDocument.fxml");
-                } else {
-                    mostrarAlerta(Alert.AlertType.ERROR, "Error", "Error interno al actualizar el perfil.");
-                }
-            } catch (Exception e) {
-                mostrarAlerta(Alert.AlertType.ERROR, "Error de BD", "Error al conectar con la base de datos.");
-            }
+        
+        avatarFinalPath = usuarioActual.getAvatarPath(); 
+        if (avatarPathSeleccionado != null && !avatarPathSeleccionado.isEmpty()) {
+            avatarFinalPath = avatarPathSeleccionado;
         }
+
+    } catch (Exception e) {
+        e.printStackTrace();
+        mostrarAlerta(Alert.AlertType.ERROR, "Error", "Error al recuperar datos del usuario actual.");
+        return; 
     }
 
+    
+    if (!hayErrores) {
+        try {
+            
+            boolean ok = app.updateCurrentUser(nuevoEmail, passFinal, nuevaFecha, avatarFinalPath);
+            
+            if (ok) {
+                
+                DatosCompartidos.nombreUsuario = usuarioActual.getNickName();
+                if (avatarFinalPath != null && !avatarFinalPath.isEmpty()) {
+                    File file = new File(avatarFinalPath);
+                    if (file.exists()) {
+                        DatosCompartidos.avatarElegido = new Image(file.toURI().toString());
+                    }
+                }
+                
+                mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "¡Perfil actualizado correctamente!");
+                SceneManager.loadScene("/mapademo/FXMLDocument.fxml");
+            } else {
+                mostrarAlerta(Alert.AlertType.ERROR, "Error", "Error interno de la librería al actualizar el perfil.");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            mostrarAlerta(Alert.AlertType.ERROR, "Error de BD", "Error al conectar con la base de datos al guardar.");
+        }
+    }
+    }
+
+  
+    
     @FXML
     private void handleCancelar(ActionEvent event) {
         SceneManager.loadScene("/mapademo/FXMLDocument.fxml");

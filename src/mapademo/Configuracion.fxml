@@ -2,66 +2,73 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
+<!-- TRADUCIDO: Reemplazadas las cadenas de texto visibles por claves de recursos %config... -->
 <?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane id="AnchorPane" prefHeight="400.0" prefWidth="500.0" style="-fx-background-color: linear-gradient(to bottom right, #EEF2FF, #DCE7FF);" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="mapademo.ConfiguracionController">
+<VBox alignment="CENTER_LEFT" spacing="20.0" prefWidth="450.0" prefHeight="350.0" 
+      xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" 
+      fx:controller="mapademo.ConfiguracionController"
+      style="-fx-background-color: #f9f9f9;">
+   
+   <padding>
+      <Insets top="30.0" right="40.0" bottom="30.0" left="40.0" />
+   </padding>
+
    <children>
-      <VBox alignment="CENTER_LEFT" layoutX="50.0" layoutY="40.0" prefHeight="320.0" prefWidth="400.0" spacing="20.0" style="-fx-background-color: rgba(255,255,255,0.92); -fx-background-radius: 15; -fx-padding: 30; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 18, 0, 0, 4);">
+      <!-- TRADUCIDO: Título de la sección -->
+      <Label text="%config.titulo" textFill="#2c3e50">
+         <font>
+            <Font name="System Bold" size="20.0" />
+         </font>
+         <VBox.margin>
+            <Insets bottom="10.0" />
+         </VBox.margin>
+      </Label>
+
+      <!-- Opción 1: Idioma -->
+      <VBox spacing="5.0">
          <children>
-            <VBox spacing="5.0">
-               <children>
-                  <Label text="Preferencias del Sistema" textFill="#1e293b">
-                     <font>
-                        <Font name="System Bold" size="22.0" />
-                     </font>
-                  </Label>
-                  <Label text="Ajusta los parámetros por defecto de la aplicación" textFill="#64748b">
-                     <font>
-                        <Font size="12.0" />
-                     </font>
-                  </Label>
-               </children>
-               <VBox.margin>
-                  <Insets bottom="10.0" />
-               </VBox.margin>
-            </VBox>
-
-            <VBox spacing="6.0">
-               <children>
-                  <Label text="Mapa por defecto al iniciar:" textFill="#475569">
-                     <font>
-                        <Font name="System Bold" size="13.0" />
-                     </font>
-                  </Label>
-                  <ComboBox fx:id="cmbMapaDefecto" prefHeight="35.0" prefWidth="340.0" promptText="Selecciona un mapa..." style="-fx-background-radius: 8; -fx-border-radius: 8; -fx-border-color: #D6DCEF;" />
-               </children>
-            </VBox>
-
-            <CheckBox fx:id="chkVelocidadColores" mnemonicParsing="false" text="Mostrar velocidad por colores en los tracks" textFill="#475569">
+            <!-- TRADUCIDO: Etiqueta Idioma -->
+            <Label text="%config.lbl.idioma" textFill="#34495e">
                <font>
-                  <Font size="13.0" />
+                  <Font size="14.0" />
                </font>
-               <VBox.margin>
-                  <Insets bottom="10.0" top="10.0" />
-               </VBox.margin>
-            </CheckBox>
-
-            <HBox alignment="CENTER_RIGHT" spacing="15.0">
-               <children>
-                  <Button fx:id="btnCancelar" mnemonicParsing="false" onAction="#handleCancelar" prefHeight="35.0" prefWidth="100.0" style="-fx-background-color: #E2E8F0; -fx-text-fill: #475569; -fx-background-radius: 8; -fx-font-weight: bold;" text="Cancelar" />
-                  <Button fx:id="btnGuardar" mnemonicParsing="false" onAction="#handleGuardar" prefHeight="35.0" prefWidth="100.0" style="-fx-background-color: #4F6EF7; -fx-text-fill: white; -fx-background-radius: 8; -fx-font-weight: bold;" text="Guardar" />
-               </children>
-               <VBox.margin>
-                  <Insets top="15.0" />
-               </VBox.margin>
-            </HBox>
+            </Label>
+            <!-- TRADUCIDO: Prompt del ComboBox -->
+            <ComboBox fx:id="cmbIdioma" prefWidth="250.0" promptText="%config.cmb.prompt" />
          </children>
       </VBox>
+
+      <!-- TRADUCIDO: Opción 2: Modo Oscuro -->
+      <CheckBox fx:id="chkModoOscuro" text="%config.chk.modoOscuro" textFill="#34495e">
+         <font>
+            <Font size="14.0" />
+         </font>
+         <VBox.margin>
+            <Insets top="5.0" bottom="15.0" />
+         </VBox.margin>
+      </CheckBox>
+
+      <!-- Botonera de acciones -->
+      <HBox alignment="CENTER_RIGHT" spacing="15.0">
+         <children>
+            <!-- TRADUCIDO: Botón Cancelar -->
+            <Button fx:id="btnCancelar" mnemonicParsing="false" onAction="#handleCancelar" 
+                    text="%config.btn.cancelar" prefWidth="100.0"
+                    style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-background-radius: 4;" />
+            <!-- TRADUCIDO: Botón Guardar -->
+            <Button fx:id="btnGuardar" mnemonicParsing="false" onAction="#handleGuardar" 
+                    text="%config.btn.guardar" prefWidth="100.0"
+                    style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-background-radius: 4; -fx-font-weight: bold;" />
+         </children>
+         <VBox.margin>
+            <Insets top="10.0" />
+         </VBox.margin>
+      </HBox>
    </children>
-</AnchorPane>
+</VBox>

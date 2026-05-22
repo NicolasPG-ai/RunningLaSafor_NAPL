@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package mapademo;
 
 import java.net.URL;
@@ -21,72 +17,75 @@ import app.SceneManager;
 
 public class ConfiguracionController implements Initializable {
 
-    @FXML private ComboBox<String> cmbMapaDefecto;
-    @FXML private CheckBox chkVelocidadColores;
+    @FXML private ComboBox<String> cmbIdioma;
+    @FXML private CheckBox chkModoOscuro;
     @FXML private Button btnCancelar;
     @FXML private Button btnGuardar;
 
-    // Nodo API Preferences para almacenar datos persistentes localmente
+    
     private final Preferences prefs = Preferences.userNodeForPackage(ConfiguracionController.class);
     
-    // Constantes claves para identificar las propiedades guardadas
-    public static final String KEY_MAPA_DEFECTO = "mapa_defecto";
-    public static final String KEY_VELOCIDAD_COLORES = "velocidad_colores";
+   
+    public static final String KEY_IDIOMA = "idioma_preferido";
+    public static final String KEY_MODO_OSCURO = "modo_oscuro_activo";
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // 1. Asignar cursores interactivos a los botones
+        
         btnGuardar.setCursor(Cursor.HAND);
         btnCancelar.setCursor(Cursor.HAND);
 
-        // 2. Cargar opciones del ComboBox
-        ObservableList<String> opcionesMapas = FXCollections.observableArrayList(
-            "Mapa Base España",
-            "Vista Satélite Safor",
-            "Mapa Topográfico Alternativo"
+        
+        ObservableList<String> idiomasDisponibles = FXCollections.observableArrayList(
+            "Español", 
+            "English"
         );
-        cmbMapaDefecto.setItems(opcionesMapas);
+        cmbIdioma.setItems(idiomasDisponibles);
 
-        // 3. Recuperar valores guardados anteriormente (Si no existen, se cargan los de por defecto)
-        String mapaGuardado = prefs.get(KEY_MAPA_DEFECTO, "Mapa Base España");
-        boolean coloresGuardados = prefs.getBoolean(KEY_VELOCIDAD_COLORES, false);
+       
+        String idiomaActual = prefs.get(KEY_IDIOMA, "Español");
+        boolean modoOscuroActual = prefs.getBoolean(KEY_MODO_OSCURO, false);
 
-        // 4. Plasmar la configuración recuperada en la interfaz de usuario
-        cmbMapaDefecto.setValue(mapaGuardado);
-        chkVelocidadColores.setSelected(coloresGuardados);
+       
+        cmbIdioma.setValue(idiomaActual);
+        chkModoOscuro.setSelected(modoOscuroActual);
     }
 
     @FXML
     private void handleGuardar(ActionEvent event) {
-        String mapaSeleccionado = cmbMapaDefecto.getValue();
-        boolean usarColores = chkVelocidadColores.isSelected();
+        String idiomaSeleccionado = cmbIdioma.getValue();
+        boolean modoOscuroSeleccionado = chkModoOscuro.isSelected();
 
-        if (mapaSeleccionado == null) {
-            mostrarAlerta(Alert.AlertType.WARNING, "Campos incompletos", "Por favor, selecciona un mapa por defecto antes de guardar.");
+       
+        if (idiomaSeleccionado == null) {
+            mostrarAlerta(Alert.AlertType.WARNING, "Configuración Incompleta", "Por favor, elija un idioma base antes de guardar.");
             return;
         }
 
         try {
-            // Guardar permanentemente las preferencias
-            prefs.put(KEY_MAPA_DEFECTO, mapaSeleccionado);
-            prefs.putBoolean(KEY_VELOCIDAD_COLORES, usarColores);
-
-            mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "Preferencias guardadas correctamente.");
             
-            // Volver a la pantalla principal
+            prefs.put(KEY_IDIOMA, idiomaSeleccionado);
+            prefs.putBoolean(KEY_MODO_OSCURO, modoOscuroSeleccionado);
+
+            mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "La configuración se ha guardado correctamente.");
+            
+            
             SceneManager.loadScene("/mapademo/FXMLDocument.fxml");
             
         } catch (Exception e) {
-            mostrarAlerta(Alert.AlertType.ERROR, "Error", "No se pudieron salvar los datos de configuración.");
+            mostrarAlerta(Alert.AlertType.ERROR, "Error de Sistema", "No se pudieron escribir los cambios en el disco.");
         }
     }
 
     @FXML
     private void handleCancelar(ActionEvent event) {
-        // Descartar cambios y regresar al FXML principal sin modificar nada
+        
         SceneManager.loadScene("/mapademo/FXMLDocument.fxml");
     }
 
+    /**
+     * Helper modular para generar diálogos de alertas nativos con código limpio.
+     */
     private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
         Alert alert = new Alert(tipo);
         alert.setTitle(titulo);
