@@ -35,6 +35,15 @@ public class MapaDemoApp extends Application {
         
         stage.setTitle("Running La Safor");
         stage.setResizable(true);
+        stage.setOnCloseRequest(event -> {
+            try {
+                if (SportActivityApp.getInstance().getCurrentUser() != null) {
+                    SportActivityApp.getInstance().logout();
+            }
+            } catch (Exception e) {
+                e.printStackTrace();
+            }
+        });
         
         SceneManager.loadScene("/login/Login.fxml");
     }

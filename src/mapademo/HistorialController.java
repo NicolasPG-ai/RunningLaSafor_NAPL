@@ -74,7 +74,7 @@ public class HistorialController implements Initializable {
             return;
         }
 
-        List<Session> sesiones = u.getSessions();
+        List<Session> sesiones = app.getSessionsByUser(u);
         ObservableList<Session> datos = FXCollections.observableArrayList(sesiones);
         tablaSesiones.setItems(datos);
 
