@@ -17,6 +17,7 @@ import javafx.scene.control.Label;
 import upv.ipc.sportlib.Activity;
 import upv.ipc.sportlib.SportActivityApp;
 import upv.ipc.sportlib.User;
+import java.util.TreeSet;
 
 public class ResumenMensualController implements Initializable {
 
@@ -42,7 +43,7 @@ public class ResumenMensualController implements Initializable {
         }
         
         
-        cbAnio.setItems(FXCollections.observableArrayList(2024, 2025, 2026));
+        poblarAnios();
 
        
         List<Activity> actividades = app.getUserActivities();
@@ -72,7 +73,13 @@ public class ResumenMensualController implements Initializable {
 
         
         int mesBusqueda = cbMes.getSelectionModel().getSelectedIndex() + 1;
-        int anioBusqueda = cbAnio.getValue();
+        Integer anioSeleccionado = cbAnio.getValue();
+
+        if (anioSeleccionado == null) {
+            return;
+        }
+
+        int anioBusqueda = anioSeleccionado;
 
         
         double sumaMetros = 0;
@@ -134,5 +141,26 @@ public class ResumenMensualController implements Initializable {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+    
+    private void poblarAnios() {
+        List<Activity> actividades = app.getUserActivities();
+        TreeSet<Integer> anios = new TreeSet<>();
+
+        if (actividades != null) {
+            for (Activity actividad : actividades) {
+                if (actividad.getStartTime() != null) {
+                    anios.add(actividad.getStartTime().toLocalDate().getYear());
+                }
+            }
+        }
+
+        int anioActual = LocalDate.now().getYear();
+        for (int anio = anioActual - 3; anio <= anioActual + 1; anio++) {
+            anios.add(anio);
+        }
+
+
+        cbAnio.setItems(FXCollections.observableArrayList(anios));
     }
 }

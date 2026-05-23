@@ -7,21 +7,13 @@
  */
 package mapademo;
 
-import java.io.File;
-import java.io.IOException;
 import java.net.URL;
-import java.util.Optional;
 import java.util.ResourceBundle;
-import java.util.List;
-import javafx.animation.KeyFrame;
-import javafx.animation.KeyValue;
-import javafx.animation.Timeline;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.geometry.Point2D;
 import javafx.scene.Group;
-import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.ContextMenu;
@@ -45,15 +37,12 @@ import javafx.scene.shape.Circle;
 import javafx.scene.text.Text;
 import javafx.stage.FileChooser;
 import javafx.stage.Stage;
-import javafx.util.Duration;
 import javafx.scene.control.Label;
 import app.SceneManager;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import javafx.scene.shape.Polyline;
 import upv.ipc.sportlib.*;
-import javafx.scene.shape.StrokeLineJoin;
 import java.util.Arrays;
 import upv.ipc.sportlib.Annotation;
 import upv.ipc.sportlib.AnnotationType;
@@ -73,14 +62,12 @@ import javafx.scene.chart.AreaChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
 import javafx.scene.control.Button;
-import javafx.geometry.Insets;
 
 public class FXMLDocumentController implements Initializable {
 
     private Group zoomGroup;
     private Pane mapPane;
     private ContextMenu mapContextMenu;
-    private boolean insertionMode = false;
     private Activity actividadSeleccionada;
     private MapProjection proyeccionActual;
     
@@ -158,12 +145,8 @@ public class FXMLDocumentController implements Initializable {
         mapPane.getChildren().add(iv);
 
         mapPane.setOnMouseClicked(e -> {
-            if (e.getButton() == MouseButton.SECONDARY) {
+           if (e.getButton() == MouseButton.SECONDARY) {
                 onMapRightClick(e.getX(), e.getY());
-            } else if (e.getButton() == MouseButton.PRIMARY && insertionMode) {
-                insertionMode = false;
-                mapPane.setStyle(""); 
-                addPoi(e.getX(), e.getY());
             }
         });
 
@@ -327,41 +310,6 @@ public class FXMLDocumentController implements Initializable {
         );
 
         alert.showAndWait();
-    }
-
-    private void addPoi(double x, double y) {
-        Dialog<Poi> poiDialog = new Dialog<>();
-        poiDialog.setTitle("Nuevo POI");
-        poiDialog.setHeaderText("Introduce un nuevo POI");
-
-        Stage dialogStage = (Stage) poiDialog.getDialogPane().getScene().getWindow();
-        dialogStage.getIcons().add(new Image(getClass().getResourceAsStream("/resources/logo.png")));
-
-        ButtonType okButton = new ButtonType("Aceptar", ButtonBar.ButtonData.OK_DONE);
-        poiDialog.getDialogPane().getButtonTypes().addAll(okButton, ButtonType.CANCEL);
-
-        TextField nameField = new TextField();
-        nameField.setPromptText("Nombre del POI");
-
-        VBox vbox = new VBox(10, new Label("Nombre:"), nameField);
-        poiDialog.getDialogPane().setContent(vbox);
-
-        poiDialog.setResultConverter(dialogButton -> {
-            if (dialogButton == okButton) {
-                return new Poi(nameField.getText().trim(), x, y);
-            }
-            return null;
-        });
-
-        Optional<Poi> result = poiDialog.showAndWait();
-        if (result.isPresent()) {
-            Poi poi = result.get();
-            poi.setPosition(new Point2D(x, y));
-            Text text = new Text(poi.getCode());
-            text.setX(x);
-            text.setY(y);
-            mapPane.getChildren().add(text);
-        }
     }
 
     @FXML
@@ -1160,13 +1108,10 @@ public class FXMLDocumentController implements Initializable {
         mapPane.setOnMouseClicked(e -> {
             if (e.getButton() == MouseButton.SECONDARY) {
                 onMapRightClick(e.getX(), e.getY());
-            } else if (e.getButton() == MouseButton.PRIMARY && insertionMode) {
-                insertionMode = false;
-                mapPane.setStyle("");
-                addPoi(e.getX(), e.getY());
             }
         });
     }
+    
     @FXML
         private void abrirHistorialSesiones(ActionEvent event) {
         SceneManager.loadScene("mapademo/Historial.fxml");
@@ -1184,8 +1129,5 @@ public class FXMLDocumentController implements Initializable {
         alert.setContentText(mensaje);
         alert.showAndWait();
     }
-    
-    
-    
     
 }
