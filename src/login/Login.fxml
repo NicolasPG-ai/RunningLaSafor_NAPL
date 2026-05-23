@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
-<!-- Traducido y adaptado para internacionalización -->
-
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Hyperlink?>
@@ -10,59 +8,54 @@
 <?import javafx.scene.control.TextField?>
 <?import javafx.scene.layout.AnchorPane?>
 <?import javafx.scene.layout.HBox?>
-<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<AnchorPane id="AnchorPane" prefHeight="500.0" prefWidth="800.0" style="-fx-background-color: linear-gradient(to bottom right, #EEF2FF, #DCE7FF);" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="login.LoginController">
+<AnchorPane id="AnchorPane" prefHeight="500.0" prefWidth="800.0" style="-fx-background-color: #1A1A1E;" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="login.LoginController">
    <children>
-      <StackPane prefHeight="150.0" prefWidth="200.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
+      <VBox alignment="CENTER" fillWidth="false" layoutX="230.0" layoutY="40.0" prefHeight="400.0" prefWidth="340.0" spacing="14.0" style="-fx-background-color: #24242A; -fx-background-radius: 15; -fx-padding: 30; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.4), 18, 0, 0, 6); -fx-border-color: #32323A; -fx-border-radius: 15; -fx-border-width: 1;" AnchorPane.bottomAnchor="20.0" AnchorPane.topAnchor="20.0">
          <children>
-            <VBox alignment="CENTER" fillWidth="false" maxHeight="620.0" maxWidth="430.0" prefHeight="620.0" prefWidth="430.0" spacing="18.0" style="-fx-background-color: rgba(255,255,255,0.92); -fx-background-radius: 15; -fx-padding: 30; -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.12), 18, 0, 0, 4);" StackPane.alignment="CENTER">
-               <children>
-                  
-                  <Label style="-fx-font-size: 28px; -fx-font-weight: bold;" text="%login.lbl.titulo" />
-                  <Label style="-fx-font-size: 14px; -fx-text-fill: #666666;" text="%login.lbl.subtitulo" />
-                  
-                  
-                  <Label maxWidth="260.0" prefWidth="260.0" style="-fx-font-size: 13px; -fx-text-fill: #444444; -fx-font-weight: bold;" text="%login.lbl.usuario">
-                     <padding>
-                        <Insets bottom="2.0" top="6.0" />
-                     </padding>
-                  </Label>
-                  <TextField fx:id="nicknameField" prefHeight="40.0" prefWidth="260.0" promptText="%login.prompt.usuario" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #D6DCEF; -fx-border-width: 1; -fx-padding: 10; -fx-font-size: 14px;" />
-                  
-                  
-                  <Label maxWidth="260.0" prefWidth="260.0" style="-fx-font-size: 13px; -fx-text-fill: #444444; -fx-font-weight: bold;" text="%login.lbl.password">
-                     <padding>
-                        <Insets bottom="2.0" top="6.0" />
-                     </padding>
-                  </Label>
-                  <PasswordField fx:id="passwordField" onAction="#handleLogin" prefHeight="40.0" prefWidth="260.0" promptText="%login.prompt.password" style="-fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #D6DCEF; -fx-border-width: 1; -fx-padding: 10; -fx-font-size: 14px;" />
-                  
-                 
-                  <HBox alignment="CENTER_LEFT" prefWidth="260.0">
-                     <children>
-                        <Hyperlink fx:id="forgotPasswordLink" alignment="TOP_CENTER" onAction="#handleForgotPassword" style="-fx-text-fill: #4A6CF7; -fx-font-size: 11px;" text="%login.link.olvido" />
-                     </children>
-                  </HBox>
-                  
-                  
-                  <VBox alignment="CENTER" maxWidth="400.0" prefWidth="300.0" spacing="10.0">
-                     <children>
-                        <Button fx:id="loginButton" mnemonicParsing="false" onAction="#handleLogin" prefHeight="30.0" prefWidth="120.0" style="-fx-background-color: #4F6EF7; -fx-text-fill: white; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 8;" text="%login.btn.entrar" />
-                        <Label fx:id="errorLabel" alignment="CENTER" maxWidth="400.0" prefWidth="300.0" style="-fx-text-fill: #D32F2F; -fx-font-size: 12px;" wrapText="true" />
-                        <Hyperlink fx:id="registerLink" onAction="#handleRegister" style="-fx-text-fill: #4A6CF7; -fx-font-size: 12px;" text="%login.link.registro" />
-                     </children>
-                     <VBox.margin>
-                        <Insets top="25.0" />
-                     </VBox.margin>
-                  </VBox>
-               </children>
+            
+            <Label alignment="CENTER" prefHeight="40.0" prefWidth="40.0" style="-fx-background-color: transparent; -fx-border-color: #00E5FF; -fx-border-width: 3px; -fx-border-radius: 50; -fx-background-radius: 50; -fx-effect: dropshadow(gaussian, rgba(0,229,255,0.4), 8, 0, 0, 0); -fx-font-family: sans-serif; -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #00E5FF;" text="⏱" textAlignment="CENTER">
+               <VBox.margin>
+                  <Insets bottom="4.0" />
+               </VBox.margin>
+            </Label>
+            
+            <Label alignment="CENTER" maxWidth="300.0" prefWidth="300.0" style="-fx-font-size: 24px; -fx-font-weight: 900; -fx-text-fill: #00E5FF; -fx-letter-spacing: 1px; -fx-font-family: 'Arial Black', 'Impact', sans-serif; -fx-font-style: italic; -fx-effect: dropshadow(gaussian, rgba(0,229,255,0.3), 10, 0, 0, 0);" text="%login.lbl.titulo" textAlignment="CENTER" />
+            
+            <Label style="-fx-font-size: 11px; -fx-text-fill: #8E8E93; -fx-font-weight: bold; -fx-letter-spacing: 2px; -fx-font-family: 'Courier New', monospace; -fx-text-transform: uppercase;" text="%login.lbl.subtitulo" />
+            
+            <Label maxWidth="260.0" prefWidth="260.0" style="-fx-font-size: 11px; -fx-text-fill: #AEAEB2; -fx-font-weight: bold; -fx-font-family: sans-serif; -fx-letter-spacing: 1px;" text="%login.lbl.usuario">
                <padding>
-                  <Insets bottom="35.0" left="40.0" right="40.0" top="35.0" />
+                  <Insets bottom="2.0" top="6.0" />
                </padding>
+            </Label>
+            <TextField fx:id="nicknameField" prefHeight="40.0" prefWidth="260.0" promptText="%login.prompt.usuario" style="-fx-background-color: #1A1A1E; -fx-text-fill: white; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #3A3A42; -fx-border-width: 1; -fx-padding: 10; -fx-font-size: 14px; -fx-prompt-text-fill: #55555C; -fx-font-family: sans-serif;" />
+            
+            <Label maxWidth="260.0" prefWidth="260.0" style="-fx-font-size: 11px; -fx-text-fill: #AEAEB2; -fx-font-weight: bold; -fx-font-family: sans-serif; -fx-letter-spacing: 1px;" text="%login.lbl.password">
+               <padding>
+                  <Insets bottom="2.0" top="6.0" />
+               </padding>
+            </Label>
+            <PasswordField fx:id="passwordField" onAction="#handleLogin" prefHeight="40.0" prefWidth="260.0" promptText="%login.prompt.password" style="-fx-background-color: #1A1A1E; -fx-text-fill: white; -fx-background-radius: 10; -fx-border-radius: 10; -fx-border-color: #3A3A42; -fx-border-width: 1; -fx-padding: 10; -fx-font-size: 14px; -fx-prompt-text-fill: #55555C; -fx-font-family: sans-serif;" />
+            
+            <HBox alignment="CENTER_LEFT" prefWidth="260.0">
+               <children>
+                  <Hyperlink fx:id="forgotPasswordLink" alignment="TOP_CENTER" onAction="#handleForgotPassword" style="-fx-text-fill: #00E5FF; -fx-font-size: 11px; -fx-underline: false; -fx-font-family: sans-serif;" text="%login.link.olvido" />
+               </children>
+            </HBox>
+            
+            <VBox alignment="CENTER" maxWidth="400.0" prefWidth="300.0" spacing="10.0">
+               <children>
+                  <Button fx:id="loginButton" mnemonicParsing="false" onAction="#handleLogin" prefHeight="38.0" prefWidth="140.0" style="-fx-background-color: #00E5FF; -fx-text-fill: #1A1A1E; -fx-font-size: 14px; -fx-font-weight: bold; -fx-background-radius: 8; -fx-cursor: hand; -fx-font-family: sans-serif; -fx-effect: dropshadow(gaussian, rgba(0,229,255,0.2), 8, 0, 0, 3);" text="%login.btn.entrar" />
+                  <Label fx:id="errorLabel" alignment="CENTER" maxWidth="400.0" prefWidth="300.0" style="-fx-text-fill: #FF453A; -fx-font-size: 12px; -fx-font-weight: bold; -fx-font-family: sans-serif;" wrapText="true" />
+                  <Hyperlink fx:id="registerLink" onAction="#handleRegister" style="-fx-text-fill: #00E5FF; -fx-font-size: 12px; -fx-underline: false; -fx-font-family: sans-serif;" text="%login.link.registro" />
+               </children>
+               <VBox.margin>
+                  <Insets top="25.0" />
+               </VBox.margin>
             </VBox>
          </children>
-      </StackPane>
+      </VBox>
    </children>
 </AnchorPane>

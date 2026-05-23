@@ -1,89 +1,66 @@
 <?xml version="1.0" encoding="UTF-8"?>
 
+<?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.AnchorPane?>
-<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane prefHeight="450.0" prefWidth="400.0" style="-fx-background-color: #2b2b2b;" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="mapademo.EstadisticasController">
+<AnchorPane prefHeight="480.0" prefWidth="420.0" style="-fx-background-color: #121214;" stylesheets="@../resources/estilos.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="mapademo.EstadisticasController">
+   <padding>
+      <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+   </padding>
    <children>
-      <VBox alignment="CENTER" layoutX="30.0" layoutY="30.0" spacing="20.0" AnchorPane.leftAnchor="30.0" AnchorPane.rightAnchor="30.0" AnchorPane.topAnchor="30.0">
+      <VBox layoutX="20.0" layoutY="20.0" spacing="20.0" AnchorPane.bottomAnchor="20.0" AnchorPane.leftAnchor="20.0" AnchorPane.rightAnchor="20.0" AnchorPane.topAnchor="20.0">
          <children>
             
-            <Label fx:id="lblNombreRuta" text="%stats.lbl.nombreRutaDefecto" textFill="#deff9a">
+            <Label fx:id="lblNombreRuta" text="%stats.lbl.nombreRutaDefecto" textFill="#00E5FF">
                <font>
                   <Font name="System Bold" size="24.0" />
                </font>
             </Label>
-            <VBox prefWidth="340.0" spacing="15.0" style="-fx-background-color: #3b3b3b; -fx-padding: 25; -fx-background-radius: 15; -fx-effect: dropshadow(three-pass-box, rgba(0,0,0,0.3), 10, 0, 0, 5);">
+
+            <VBox styleClass="dark-form-card" VBox.vgrow="ALWAYS">
+               <padding>
+                  <Insets bottom="25.0" left="25.0" right="25.0" top="25.0" />
+               </padding>
                <children>
-                  <HBox alignment="CENTER_LEFT" spacing="15.0">
+                  <GridPane hgap="20.0" vgap="18.0">
+                    <columnConstraints>
+                      <ColumnConstraints hgrow="SOMETIMES" minWidth="130.0" prefWidth="130.0" />
+                      <ColumnConstraints hgrow="ALWAYS" minWidth="10.0" />
+                    </columnConstraints>
+                    <rowConstraints>
+                      <RowConstraints minHeight="30.0" vgrow="SOMETIMES" />
+                      <RowConstraints minHeight="30.0" vgrow="SOMETIMES" />
+                      <RowConstraints minHeight="30.0" vgrow="SOMETIMES" />
+                      <RowConstraints minHeight="30.0" vgrow="SOMETIMES" />
+                      <RowConstraints minHeight="30.0" vgrow="SOMETIMES" />
+                      <RowConstraints minHeight="30.0" vgrow="SOMETIMES" />
+                    </rowConstraints>
                      <children>
+                        <Label styleClass="dark-field-label" text="%stats.lbl.distancia" />
+                        <Label fx:id="lblDistancia" style="-fx-text-fill: white; -fx-font-weight: bold;" text="-- km" GridPane.columnIndex="1" />
                         
-                        <Label prefWidth="110.0" text="%stats.lbl.distancia" textFill="#b3b3b3">
-                           <font><Font size="16.0" /></font>
-                        </Label>
-                        <Label fx:id="lblDistancia" text="-- km" textFill="WHITE">
-                           <font><Font name="System Bold" size="18.0" /></font>
-                        </Label>
-                     </children>
-                  </HBox>
-                  <HBox alignment="CENTER_LEFT" spacing="15.0">
-                     <children>
+                        <Label styleClass="dark-field-label" text="%stats.lbl.duracion" GridPane.rowIndex="1" />
+                        <Label fx:id="lblDuracion" style="-fx-text-fill: white; -fx-font-weight: bold;" text="--:--:--" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                         
-                        <Label prefWidth="110.0" text="%stats.lbl.duracion" textFill="#b3b3b3">
-                           <font><Font size="16.0" /></font>
-                        </Label>
-                        <Label fx:id="lblDuracion" text="--:--:--" textFill="WHITE">
-                           <font><Font name="System Bold" size="18.0" /></font>
-                        </Label>
-                     </children>
-                  </HBox>
-                  <HBox alignment="CENTER_LEFT" spacing="15.0">
-                     <children>
+                        <Label styleClass="dark-field-label" text="%stats.lbl.velocidad" GridPane.rowIndex="2" />
+                        <Label fx:id="lblVelocidad" style="-fx-text-fill: #00E5FF; -fx-font-weight: bold;" text="-- km/h" GridPane.columnIndex="1" GridPane.rowIndex="2" />
                         
-                        <Label prefWidth="110.0" text="%stats.lbl.velocidad" textFill="#b3b3b3">
-                           <font><Font size="16.0" /></font>
-                        </Label>
-                        <Label fx:id="lblVelocidad" text="-- km/h" textFill="#deff9a">
-                           <font><Font name="System Bold" size="18.0" /></font>
-                        </Label>
-                     </children>
-                  </HBox>
-                  <HBox alignment="CENTER_LEFT" spacing="15.0">
-                     <children>
+                        <Label styleClass="dark-field-label" text="%stats.lbl.ritmo" GridPane.rowIndex="3" />
+                        <Label fx:id="lblRitmo" style="-fx-text-fill: #00E5FF; -fx-font-weight: bold;" text="-- min/km" GridPane.columnIndex="1" GridPane.rowIndex="3" />
                         
-                        <Label prefWidth="110.0" text="%stats.lbl.ritmo" textFill="#b3b3b3">
-                           <font><Font size="16.0" /></font>
-                        </Label>
-                        <Label fx:id="lblRitmo" text="-- min/km" textFill="#deff9a">
-                           <font><Font name="System Bold" size="18.0" /></font>
-                        </Label>
-                     </children>
-                  </HBox>
-                  <HBox alignment="CENTER_LEFT" spacing="15.0">
-                     <children>
+                        <Label styleClass="dark-field-label" text="%stats.lbl.desnivelPos" GridPane.rowIndex="4" />
+                        <Label fx:id="lblDesnivelPositivo" style="-fx-text-fill: #10B981; -fx-font-weight: bold;" text="-- m" GridPane.columnIndex="1" GridPane.rowIndex="4" />
                         
-                        <Label prefWidth="110.0" text="%stats.lbl.desnivelPos" textFill="#b3b3b3">
-                           <font><Font size="16.0" /></font>
-                        </Label>
-                        <Label fx:id="lblDesnivelPositivo" text="-- m" textFill="#deff9a">
-                           <font><Font name="System Bold" size="18.0" /></font>
-                        </Label>
+                        <Label styleClass="dark-field-label" text="%stats.lbl.desnivelNeg" GridPane.rowIndex="5" />
+                        <Label fx:id="lblDesnivelNegativo" style="-fx-text-fill: #F87171; -fx-font-weight: bold;" text="-- m" GridPane.columnIndex="1" GridPane.rowIndex="5" />
                      </children>
-                  </HBox>
-                  <HBox alignment="CENTER_LEFT" spacing="15.0">
-                     <children>
-                        
-                        <Label prefWidth="110.0" text="%stats.lbl.desnivelNeg" textFill="#b3b3b3">
-                           <font><Font size="16.0" /></font>
-                        </Label>
-                        <Label fx:id="lblDesnivelNegativo" text="-- m" textFill="#ffb3b3">
-                           <font><Font name="System Bold" size="18.0" /></font>
-                        </Label>
-                     </children>
-                  </HBox>
+                  </GridPane>
                </children>
             </VBox>
          </children>

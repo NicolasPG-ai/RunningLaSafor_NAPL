@@ -10,7 +10,6 @@ import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
-import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.Cursor;
 import app.SceneManager;
@@ -20,58 +19,47 @@ import upv.ipc.sportlib.User;
 public class ConfiguracionController implements Initializable {
 
     @FXML private ComboBox<String> cmbIdioma;
-    @FXML private CheckBox chkModoOscuro;
     @FXML private Button btnCancelar;
     @FXML private Button btnGuardar;
 
-    
     private final Preferences prefs = Preferences.userNodeForPackage(ConfiguracionController.class);
     
-   
     public static final String KEY_IDIOMA = "idioma_preferido";
-    public static final String KEY_MODO_OSCURO = "modo_oscuro_activo";
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        
+        // Asignación de cursores de mano para los botones de acción
         btnGuardar.setCursor(Cursor.HAND);
         btnCancelar.setCursor(Cursor.HAND);
 
-        
+        // Carga de idiomas disponibles
         ObservableList<String> idiomasDisponibles = FXCollections.observableArrayList(
             "Español", 
             "English"
         );
         cmbIdioma.setItems(idiomasDisponibles);
 
-       
+        // Recuperar preferencia de idioma del usuario actual
         String idiomaActual = prefs.get(getClaveIdiomaUsuario(), "Español");
-        boolean modoOscuroActual = prefs.getBoolean(getClaveModoOscuroUsuario(), false);
-
-       
         cmbIdioma.setValue(idiomaActual);
-        chkModoOscuro.setSelected(modoOscuroActual);
     }
 
     @FXML
     private void handleGuardar(ActionEvent event) {
         String idiomaSeleccionado = cmbIdioma.getValue();
-        boolean modoOscuroSeleccionado = chkModoOscuro.isSelected();
 
-       
         if (idiomaSeleccionado == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "Configuración Incompleta", "Por favor, elija un idioma base antes de guardar.");
             return;
         }
 
         try {
-            
+            // Guardar solo el idioma en el registro de preferencias del usuario
             prefs.put(getClaveIdiomaUsuario(), idiomaSeleccionado);
-            prefs.putBoolean(getClaveModoOscuroUsuario(), modoOscuroSeleccionado);
 
             mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "La configuración se ha guardado correctamente.");
             
-            
+            // Regresar a la pantalla principal
             SceneManager.loadScene("/mapademo/FXMLDocument.fxml");
             
         } catch (Exception e) {
@@ -81,7 +69,6 @@ public class ConfiguracionController implements Initializable {
 
     @FXML
     private void handleCancelar(ActionEvent event) {
-        
         SceneManager.loadScene("/mapademo/FXMLDocument.fxml");
     }
 
@@ -98,19 +85,13 @@ public class ConfiguracionController implements Initializable {
     
     private String getNickUsuarioActual() {
         User user = SportActivityApp.getInstance().getCurrentUser();
-
         if (user == null) {
             return "default";
         }
-
         return user.getNickName();
     }
 
     private String getClaveIdiomaUsuario() {
         return ConfiguracionController.KEY_IDIOMA + "_" + getNickUsuarioActual();
-    }
-
-    private String getClaveModoOscuroUsuario() {
-        return ConfiguracionController.KEY_MODO_OSCURO + "_" + getNickUsuarioActual();
     }
 }

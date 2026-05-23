@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/javafx/FXMLController.java to edit this template
- */
 package login;
 
 import java.net.URL;
@@ -23,7 +19,6 @@ import javafx.scene.Scene;
 import javafx.stage.Stage;
 import javafx.stage.Modality;
 import javafx.event.ActionEvent;
-
 
 /**
  * FXML Controller class
@@ -66,7 +61,6 @@ public class LoginController implements Initializable {
         passwordField.textProperty().addListener((obs, oldValue, newValue) -> {
             errorLabel.setText("");
         });
-        
     }    
     
     @FXML
@@ -82,10 +76,10 @@ public class LoginController implements Initializable {
         boolean loginCorrecto = app.login(nickname, password);
 
         if (loginCorrecto) {
-             nicknameField.clear();
+            nicknameField.clear();
             passwordField.clear();
             errorLabel.setText("");
-             SceneManager.loadScene("/mapademo/FXMLDocument.fxml");
+            SceneManager.loadScene("/mapademo/FXMLDocument.fxml");
         } else {
             passwordField.clear();
             mostrarError("Nickname o contraseña incorrectos");
@@ -98,7 +92,6 @@ public class LoginController implements Initializable {
         errorLabel.setText(mensaje);
     }
 
-
     @FXML
     private void handleForgotPassword(ActionEvent event) {
         try {
@@ -110,7 +103,13 @@ public class LoginController implements Initializable {
             Stage stage = new Stage();
             stage.setTitle("Recuperar contraseña");
             Scene scene = new Scene(root);
-            SceneManager.applyThemeToScene(scene);
+            
+            // 🎨 Aplicamos el archivo CSS unificado para mantener la coherencia visual claro/deportiva
+            java.net.URL cssUrl = getClass().getResource("/resources/estilos.css");
+            if (cssUrl != null) {
+                scene.getStylesheets().add(cssUrl.toExternalForm());
+            }
+
             stage.setResizable(false);
             stage.initModality(Modality.APPLICATION_MODAL);
             stage.setScene(scene);

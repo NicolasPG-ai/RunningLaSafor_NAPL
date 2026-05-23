@@ -792,29 +792,37 @@ public class FXMLDocumentController implements Initializable {
     }
     
     private void abrirVentanaEstadisticas(Activity activity) {
-        try {
-            FXMLLoader loader = new FXMLLoader(getClass().getResource("/mapademo/Estadisticas.fxml"));
-            loader.setResources(SceneManager.getBundle());
-            Parent root = loader.load();
-            EstadisticasController controller = loader.getController();
-            controller.setActividad(activity);
+    try {
+        FXMLLoader loader = new FXMLLoader(getClass().getResource("/mapademo/Estadisticas.fxml"));
+        loader.setResources(SceneManager.getBundle());
+        Parent root = loader.load();
+        
+        EstadisticasController controller = loader.getController();
+        controller.setActividad(activity);
 
-            Stage stage = new Stage();
-            stage.setTitle("Estadísticas del Entrenamiento");
-            Scene scene = new Scene(root);
-            SceneManager.applyThemeToScene(scene);
-            stage.setScene(scene);
-            stage.show();
-            
-        } catch (Exception e) {
-            e.printStackTrace();
-            Alert alert = new Alert(Alert.AlertType.ERROR);
-            alert.setTitle("Error");
-            alert.setHeaderText("No se pudieron abrir las estadísticas");
-            alert.setContentText(e.getMessage());
-            alert.showAndWait();
+        Stage stage = new Stage();
+        stage.setTitle("Estadísticas del Entrenamiento");
+        
+        Scene scene = new Scene(root);
+        
+        // 🎨 Sincronizamos la estética con el mismo CSS limpio de la app principal
+        java.net.URL cssUrl = getClass().getResource("/resources/estilos.css");
+        if (cssUrl != null) {
+            scene.getStylesheets().add(cssUrl.toExternalForm());
         }
+
+        stage.setScene(scene);
+        stage.show();
+        
+    } catch (Exception e) {
+        e.printStackTrace();
+        Alert alert = new Alert(Alert.AlertType.ERROR);
+        alert.setTitle("Error");
+        alert.setHeaderText("No se pudieron abrir las estadísticas");
+        alert.setContentText(e.getMessage());
+        alert.showAndWait();
     }
+}
     
     private void addAnnotationPoint(double x, double y) {
         try {

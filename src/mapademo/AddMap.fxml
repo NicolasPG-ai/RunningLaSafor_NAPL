@@ -9,58 +9,81 @@
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<AnchorPane id="AnchorPane" prefHeight="400.0" prefWidth="600.0" xmlns:fx="http://javafx.com/fxml/1" xmlns="http://javafx.com/javafx/25" fx:controller="mapademo.AddMapController">
+<AnchorPane id="AnchorPane" prefHeight="650.0" prefWidth="550.0" style="-fx-background-color: #121214;" stylesheets="@../resources/estilos.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="mapademo.AddMapController">
    <children>
-      <VBox fillWidth="false" layoutX="192.0" layoutY="51.0" prefHeight="600.0" prefWidth="650.0" spacing="15.0">
+      <VBox spacing="12.0" AnchorPane.bottomAnchor="0.0" AnchorPane.leftAnchor="0.0" AnchorPane.rightAnchor="0.0" AnchorPane.topAnchor="0.0">
          <children>
-            <!-- TRADUCIDO: Título principal -->
-            <Label text="%addmap.lbl.titulo">
+            <Label text="%addmap.lbl.titulo" textFill="#00E5FF">
                <font>
-                  <Font name="System Bold" size="24.0" />
+                  <Font name="System Bold" size="22.0" />
                </font>
+               <VBox.margin>
+                  <Insets bottom="10.0" />
+               </VBox.margin>
             </Label>
             
-            <!-- TRADUCIDO: Nombre del mapa -->
-            <Label text="%addmap.lbl.nombre" />
-            <TextField fx:id="txtNombre" prefHeight="26.0" prefWidth="254.0" promptText="%addmap.prompt.nombre" />
+            <Label styleClass="dark-form-label" text="%addmap.lbl.nombre" />
+            <TextField fx:id="txtNombre" maxWidth="1.7976931348623157E308" prefHeight="38.0" promptText="%addmap.prompt.nombre" />
             
-            <!-- TRADUCIDO: Imagen JPG -->
-            <Label text="%addmap.lbl.imagen" />
-            <HBox prefHeight="100.0" prefWidth="466.0" spacing="10.0">
+            <Label styleClass="dark-form-label" text="%addmap.lbl.imagen" />
+            <HBox spacing="10.0">
                <children>
-                  <TextField fx:id="txtRutaImagen" editable="false" prefHeight="26.0" prefWidth="335.0" promptText="%addmap.prompt.imagen" />
-                  <Button mnemonicParsing="false" onAction="#seleccionarImagen" text="%addmap.btn.seleccionar" />
+                  <TextField fx:id="txtRutaImagen" editable="false" prefHeight="38.0" style="-fx-opacity: 0.7; -fx-cursor: default;" promptText="%addmap.prompt.imagen" HBox.hgrow="ALWAYS" />
+                  <Button mnemonicParsing="false" onAction="#seleccionarImagen" prefHeight="38.0" styleClass="dark-secondary-button" text="%addmap.btn.seleccionar" />
                </children>
             </HBox>
             
-            <!-- TRADUCIDO: Latitud mínima -->
-            <Label text="%addmap.lbl.latMin" />
-            <TextField fx:id="txtLatMin" prefWidth="250.0" promptText="%addmap.prompt.latMin" />
-            
-            <!-- TRADUCIDO: Latitud máxima -->
-            <Label text="%addmap.lbl.latMax" />
-            <TextField fx:id="txtLatMax" prefWidth="250.0" promptText="%addmap.prompt.latMax" />
-            
-            <!-- TRADUCIDO: Longitud mínima -->
-            <Label text="%addmap.lbl.lonMin" />
-            <TextField fx:id="txtLonMin" prefWidth="250.0" promptText="%addmap.prompt.lonMin" />
-            
-            <!-- TRADUCIDO: Longitud máxima -->
-            <Label text="%addmap.lbl.lonMax" />
-            <TextField fx:id="txtLonMax" prefWidth="250.0" promptText="%addmap.prompt.lonMax" />
-            
-            <Label fx:id="lblMensaje" style="-fx-text-fill: red;" />
-            
-            <!-- TRADUCIDO: Botones de acción -->
-            <HBox alignment="CENTER_RIGHT" prefHeight="30.0" prefWidth="650.0" spacing="10.0">
+            <HBox spacing="15.0">
                <children>
-                  <Button mnemonicParsing="false" onAction="#cancelar" text="%addmap.btn.cancelar" />
-                  <Button mnemonicParsing="false" onAction="#guardarMapa" text="%addmap.btn.guardar" />
+                  <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label styleClass="dark-form-label" text="%addmap.lbl.latMin" />
+                        <TextField fx:id="txtLatMin" prefHeight="38.0" promptText="%addmap.prompt.latMin" />
+                     </children>
+                  </VBox>
+                  <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label styleClass="dark-form-label" text="%addmap.lbl.latMax" />
+                        <TextField fx:id="txtLatMax" prefHeight="38.0" promptText="%addmap.prompt.latMax" />
+                     </children>
+                  </VBox>
+               </children>
+            </HBox>
+               
+            <HBox spacing="15.0">
+               <children>
+                  <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label styleClass="dark-form-label" text="%addmap.lbl.lonMin" />
+                        <TextField fx:id="txtLonMin" prefHeight="38.0" promptText="%addmap.prompt.lonMin" />
+                     </children>
+                  </VBox>
+                  <VBox spacing="6.0" HBox.hgrow="ALWAYS">
+                     <children>
+                        <Label styleClass="dark-form-label" text="%addmap.lbl.lonMax" />
+                        <TextField fx:id="txtLonMax" prefHeight="38.0" promptText="%addmap.prompt.lonMax" />
+                     </children>
+                  </VBox>
+               </children>
+            </HBox>
+            
+            <Label fx:id="lblMensaje" style="-fx-text-fill: #F87171; -fx-font-weight: bold; -fx-font-size: 13px;" wrapText="true">
+               <VBox.margin>
+                  <Insets top="5.0" />
+               </VBox.margin>
+            </Label>
+            
+            <VBox VBox.vgrow="ALWAYS" />
+            
+            <HBox alignment="CENTER_RIGHT" spacing="12.0">
+               <children>
+                  <Button mnemonicParsing="false" onAction="#cancelar" prefHeight="38.0" prefWidth="110.0" styleClass="dark-ghost-button" text="%addmap.btn.cancelar" />
+                  <Button mnemonicParsing="false" onAction="#guardarMapa" prefHeight="38.0" prefWidth="130.0" styleClass="dark-primary-button" text="%addmap.btn.guardar" />
                </children>
             </HBox>
          </children>
          <padding>
-            <Insets bottom="20.0" left="20.0" right="20.0" top="20.0" />
+            <Insets bottom="25.0" left="25.0" right="25.0" top="25.0" />
          </padding>
       </VBox>
    </children>

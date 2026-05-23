@@ -2,73 +2,51 @@
 
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
-<!-- TRADUCIDO: Reemplazadas las cadenas de texto visibles por claves de recursos %config... -->
-<?import javafx.scene.control.CheckBox?>
 <?import javafx.scene.control.ComboBox?>
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 <?import javafx.scene.text.Font?>
 
-<VBox alignment="CENTER_LEFT" spacing="20.0" prefWidth="450.0" prefHeight="350.0" 
-      xmlns="http://javafx.com/javafx" xmlns:fx="http://javafx.com/fxml" 
-      fx:controller="mapademo.ConfiguracionController"
-      style="-fx-background-color: #f9f9f9;">
-   
+<VBox alignment="CENTER" prefHeight="300.0" prefWidth="480.0" style="-fx-background-color: #121214;" stylesheets="@../resources/estilos.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="mapademo.ConfiguracionController">
    <padding>
-      <Insets top="30.0" right="40.0" bottom="30.0" left="40.0" />
+      <Insets bottom="25.0" left="25.0" right="25.0" top="25.0" />
    </padding>
-
    <children>
-      <!-- TRADUCIDO: Título de la sección -->
-      <Label text="%config.titulo" textFill="#2c3e50">
-         <font>
-            <Font name="System Bold" size="20.0" />
-         </font>
-         <VBox.margin>
-            <Insets bottom="10.0" />
-         </VBox.margin>
-      </Label>
-
-      <!-- Opción 1: Idioma -->
-      <VBox spacing="5.0">
+      
+      <VBox spacing="20.0" styleClass="dark-form-card" VBox.vgrow="ALWAYS">
+         <padding>
+            <Insets bottom="25.0" left="30.0" right="30.0" top="25.0" />
+         </padding>
          <children>
-            <!-- TRADUCIDO: Etiqueta Idioma -->
-            <Label text="%config.lbl.idioma" textFill="#34495e">
+            
+            <Label text="%config.titulo" textFill="#00E5FF">
                <font>
-                  <Font size="14.0" />
+                  <Font name="System Bold" size="22.0" />
                </font>
+               <VBox.margin>
+                  <Insets bottom="5.0" />
+               </VBox.margin>
             </Label>
-            <!-- TRADUCIDO: Prompt del ComboBox -->
-            <ComboBox fx:id="cmbIdioma" prefWidth="250.0" promptText="%config.cmb.prompt" />
+      
+            <VBox spacing="6.0" VBox.vgrow="ALWAYS">
+               <children>
+                  <Label styleClass="dark-field-label" text="%config.lbl.idioma" />
+                  <ComboBox fx:id="cmbIdioma" prefHeight="35.0" prefWidth="280.0" promptText="%config.cmb.prompt" styleClass="dark-combo-box" />
+               </children>
+            </VBox>
+      
+            <HBox alignment="BOTTOM_RIGHT" spacing="15.0">
+               <children>
+                  <Button fx:id="btnCancelar" mnemonicParsing="false" onAction="#handleCancelar" prefHeight="38.0" prefWidth="110.0" styleClass="dark-secondary-button" text="%config.btn.cancelar" />
+                  <Button fx:id="btnGuardar" mnemonicParsing="false" onAction="#handleGuardar" prefHeight="38.0" prefWidth="110.0" styleClass="dark-primary-button" text="%config.btn.guardar" />
+               </children>
+               <VBox.margin>
+                  <Insets top="15.0" />
+               </VBox.margin>
+            </HBox>
+            
          </children>
       </VBox>
-
-      <!-- TRADUCIDO: Opción 2: Modo Oscuro -->
-      <CheckBox fx:id="chkModoOscuro" text="%config.chk.modoOscuro" textFill="#34495e">
-         <font>
-            <Font size="14.0" />
-         </font>
-         <VBox.margin>
-            <Insets top="5.0" bottom="15.0" />
-         </VBox.margin>
-      </CheckBox>
-
-      <!-- Botonera de acciones -->
-      <HBox alignment="CENTER_RIGHT" spacing="15.0">
-         <children>
-            <!-- TRADUCIDO: Botón Cancelar -->
-            <Button fx:id="btnCancelar" mnemonicParsing="false" onAction="#handleCancelar" 
-                    text="%config.btn.cancelar" prefWidth="100.0"
-                    style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-background-radius: 4;" />
-            <!-- TRADUCIDO: Botón Guardar -->
-            <Button fx:id="btnGuardar" mnemonicParsing="false" onAction="#handleGuardar" 
-                    text="%config.btn.guardar" prefWidth="100.0"
-                    style="-fx-background-color: #2ecc71; -fx-text-fill: white; -fx-background-radius: 4; -fx-font-weight: bold;" />
-         </children>
-         <VBox.margin>
-            <Insets top="10.0" />
-         </VBox.margin>
-      </HBox>
    </children>
 </VBox>
