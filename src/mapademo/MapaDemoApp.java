@@ -5,6 +5,7 @@ import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import upv.ipc.sportlib.SportActivityApp;
 import app.SceneManager;
+import java.util.prefs.Preferences;
 
 /**
  * Clase principal de arranque de la aplicación.
@@ -34,7 +35,6 @@ public class MapaDemoApp extends Application {
         
         stage.setTitle("Running La Safor");
         stage.setResizable(true);
-
         
         SceneManager.loadScene("/login/Login.fxml");
     }

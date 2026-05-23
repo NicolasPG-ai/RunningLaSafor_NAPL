@@ -14,6 +14,8 @@ import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
 import javafx.scene.Cursor;
 import app.SceneManager;
+import upv.ipc.sportlib.SportActivityApp;
+import upv.ipc.sportlib.User;
 
 public class ConfiguracionController implements Initializable {
 
@@ -43,8 +45,8 @@ public class ConfiguracionController implements Initializable {
         cmbIdioma.setItems(idiomasDisponibles);
 
        
-        String idiomaActual = prefs.get(KEY_IDIOMA, "Español");
-        boolean modoOscuroActual = prefs.getBoolean(KEY_MODO_OSCURO, false);
+        String idiomaActual = prefs.get(getClaveIdiomaUsuario(), "Español");
+        boolean modoOscuroActual = prefs.getBoolean(getClaveModoOscuroUsuario(), false);
 
        
         cmbIdioma.setValue(idiomaActual);
@@ -64,8 +66,8 @@ public class ConfiguracionController implements Initializable {
 
         try {
             
-            prefs.put(KEY_IDIOMA, idiomaSeleccionado);
-            prefs.putBoolean(KEY_MODO_OSCURO, modoOscuroSeleccionado);
+            prefs.put(getClaveIdiomaUsuario(), idiomaSeleccionado);
+            prefs.putBoolean(getClaveModoOscuroUsuario(), modoOscuroSeleccionado);
 
             mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "La configuración se ha guardado correctamente.");
             
@@ -92,5 +94,23 @@ public class ConfiguracionController implements Initializable {
         alert.setHeaderText(null);
         alert.setContentText(mensaje);
         alert.showAndWait();
+    }
+    
+    private String getNickUsuarioActual() {
+        User user = SportActivityApp.getInstance().getCurrentUser();
+
+        if (user == null) {
+            return "default";
+        }
+
+        return user.getNickName();
+    }
+
+    private String getClaveIdiomaUsuario() {
+        return ConfiguracionController.KEY_IDIOMA + "_" + getNickUsuarioActual();
+    }
+
+    private String getClaveModoOscuroUsuario() {
+        return ConfiguracionController.KEY_MODO_OSCURO + "_" + getNickUsuarioActual();
     }
 }

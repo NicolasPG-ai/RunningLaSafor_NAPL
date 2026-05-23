@@ -846,14 +846,18 @@ public class FXMLDocumentController implements Initializable {
     private void abrirVentanaEstadisticas(Activity activity) {
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("/mapademo/Estadisticas.fxml"));
+            loader.setResources(SceneManager.getBundle());
             Parent root = loader.load();
             EstadisticasController controller = loader.getController();
             controller.setActividad(activity);
 
             Stage stage = new Stage();
             stage.setTitle("Estadísticas del Entrenamiento");
-            stage.setScene(new Scene(root));
+            Scene scene = new Scene(root);
+            SceneManager.applyThemeToScene(scene);
+            stage.setScene(scene);
             stage.show();
+            
         } catch (Exception e) {
             e.printStackTrace();
             Alert alert = new Alert(Alert.AlertType.ERROR);

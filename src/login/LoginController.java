@@ -24,6 +24,7 @@ import javafx.stage.Stage;
 import javafx.stage.Modality;
 import javafx.event.ActionEvent;
 
+
 /**
  * FXML Controller class
  *
@@ -108,9 +109,11 @@ public class LoginController implements Initializable {
 
             Stage stage = new Stage();
             stage.setTitle("Recuperar contraseña");
-            stage.setScene(new Scene(root));
+            Scene scene = new Scene(root);
+            SceneManager.applyThemeToScene(scene);
             stage.setResizable(false);
             stage.initModality(Modality.APPLICATION_MODAL);
+            stage.setScene(scene);
             stage.showAndWait();
 
         } catch (IOException e) {
