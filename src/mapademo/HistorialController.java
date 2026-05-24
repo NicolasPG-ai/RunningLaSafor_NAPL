@@ -20,6 +20,7 @@ import upv.ipc.sportlib.User;
 import java.time.format.DateTimeFormatter;
 
 
+
 public class HistorialController implements Initializable {
 
     @FXML

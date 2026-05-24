@@ -69,6 +69,7 @@ public class FXMLDocumentController implements Initializable {
     private ContextMenu mapContextMenu;
     private Activity actividadSeleccionada;
     private MapProjection proyeccionActual;
+    private boolean redibujandoPorAnotacion = false;
     
     @FXML private Label welcomeLabel;
     private SportActivityApp app;
@@ -484,28 +485,33 @@ public class FXMLDocumentController implements Initializable {
         Optional<ButtonType> result = alert.showAndWait();
         if (result.isPresent() && result.get() == ButtonType.OK) {
             
-            // 1. Borrar de la base de datos usando la librería
             app.removeActivity(seleccionada);
             
-            // 2. Actualizar la lista visual (ListView)
             map_listview.getItems().remove(seleccionada);
             
-            // 3. Limpiar la interfaz si la actividad borrada estaba activa
             if (actividadSeleccionada != null && actividadSeleccionada.getId() == seleccionada.getId()) {
                 actividadSeleccionada = null;
-                graficaElevacion.getData().clear();
-                
+                proyeccionActual = null;
+
+                map_listview.getSelectionModel().clearSelection();
+
+                if (graficaElevacion != null) {
+                    graficaElevacion.getData().clear();
+                }
+
                 if (lblLeyendaVelocidad != null) {
                     lblLeyendaVelocidad.setVisible(false);
                     lblLeyendaVelocidad.setManaged(false);
                 }
-                
-                mapPane.getChildren().removeIf(node -> 
-                    node instanceof javafx.scene.shape.Polyline || 
-                    node instanceof javafx.scene.shape.Circle || 
-                    node instanceof javafx.scene.text.Text || 
-                    node instanceof javafx.scene.shape.Line
-                );
+
+                if (mapPane != null) {
+                    mapPane.getChildren().removeIf(node ->
+                        node instanceof javafx.scene.shape.Polyline ||
+                        node instanceof javafx.scene.shape.Circle ||
+                        node instanceof javafx.scene.text.Text ||
+                        node instanceof javafx.scene.shape.Line
+                    );
+                }
             }
         }
     }
@@ -626,7 +632,9 @@ public class FXMLDocumentController implements Initializable {
         }
         graficaElevacion.getData().add(series);
 
-        MapRegion region = app.findMapForActivity(activity);
+        MapRegion region = redibujandoPorAnotacion
+            ? activity.getSuggestedMap()
+            : app.findMapForActivity(activity);
         
         if (region == null) {
             mostrarError("No se ha encontrado un mapa compatible para esta actividad.");
@@ -841,7 +849,9 @@ public class FXMLDocumentController implements Initializable {
             );
 
             app.addAnnotation(actividadSeleccionada, annotation);
+            redibujandoPorAnotacion = true;
             dibujarActividad(actividadSeleccionada);
+            redibujandoPorAnotacion = false;
 
         } catch (Exception e) {
             e.printStackTrace();
@@ -950,7 +960,9 @@ public class FXMLDocumentController implements Initializable {
 
             if (result.isPresent()) {
                 app.addAnnotation(actividadSeleccionada, result.get());
+                redibujandoPorAnotacion = true;
                 dibujarActividad(actividadSeleccionada);
+                redibujandoPorAnotacion = false;
             }
 
         } catch (Exception e) {
@@ -986,7 +998,9 @@ public class FXMLDocumentController implements Initializable {
                     );
 
                     app.addAnnotation(actividadSeleccionada, annotation);
+                    redibujandoPorAnotacion = true;
                     dibujarActividad(actividadSeleccionada);
+                    redibujandoPorAnotacion = false;
 
                 } catch (Exception e) {
                     e.printStackTrace();
@@ -1098,7 +1112,9 @@ public class FXMLDocumentController implements Initializable {
                     );
 
                     app.addAnnotation(actividadSeleccionada, annotation);
+                    redibujandoPorAnotacion = true;
                     dibujarActividad(actividadSeleccionada);
+                    redibujandoPorAnotacion = false;
 
                 } catch (Exception e) {
                     e.printStackTrace();
