@@ -527,3 +527,12 @@
     -fx-background-color: #121214;
     -fx-max-height: 140px;
 }
+
+.dark-field {
+    -fx-background-color: #1E1E24;
+    -fx-border-color: #3A3A42;
+    -fx-text-fill: white;
+    -fx-background-radius: 8;
+    -fx-border-radius: 8;
+    -fx-padding: 10;
+}

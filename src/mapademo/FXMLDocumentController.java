@@ -24,7 +24,6 @@ import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Slider;
-import javafx.scene.control.SplitPane;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -61,7 +60,7 @@ import javafx.scene.control.ColorPicker;
 import javafx.scene.chart.AreaChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
-import javafx.scene.control.Button;
+
 
 public class FXMLDocumentController implements Initializable {
 
@@ -70,6 +69,7 @@ public class FXMLDocumentController implements Initializable {
     private ContextMenu mapContextMenu;
     private Activity actividadSeleccionada;
     private MapProjection proyeccionActual;
+    private boolean redibujandoPorAnotacion = false;
     
     @FXML private Label welcomeLabel;
     private SportActivityApp app;
@@ -77,22 +77,15 @@ public class FXMLDocumentController implements Initializable {
     @FXML private ListView<Activity> map_listview;
     @FXML private ScrollPane map_scrollpane;
     @FXML private Slider zoom_slider;
-    private MenuButton map_pin;
 
     @FXML private Label mousePosition;
-    @FXML private SplitPane splitPane;
     @FXML private MenuButton menuPerfil;
     
     // --- NUEVAS VARIABLES DEL FXML (TAREA 8) ---
     @FXML private AreaChart<Number, Number> graficaElevacion;
     @FXML private NumberAxis ejeXDistancia;
     @FXML private NumberAxis ejeYAltitud;
-    @FXML
-    private Button btnImportarGPX;
-    @FXML
-    private Button btnVerEstadisticas;
-    @FXML
-    private Button btnBorrarActividad;
+
     @FXML
     private Label lblLeyendaVelocidad;
 
@@ -227,11 +220,18 @@ public class FXMLDocumentController implements Initializable {
         cargarActividadesUsuario();
 
         User user = app.getCurrentUser();
+        String textoBienvenido = "Bienvenido"; 
+
+        
+        if (rb != null && rb.containsKey("main.lbl.bienvenido")) {
+            textoBienvenido = rb.getString("main.lbl.bienvenido");
+        }
+
         if (user != null) {
-            welcomeLabel.setText("Bienvenido, " + user.getNickName());
+            welcomeLabel.setText(textoBienvenido + ", " + user.getNickName());
             cargarAvatarUsuario();
         } else {
-            welcomeLabel.setText("Bienvenido");
+            welcomeLabel.setText(textoBienvenido);
             cargarAvatarUsuario();
         }
 
@@ -394,20 +394,12 @@ public class FXMLDocumentController implements Initializable {
         }
     }
 
-    private void addCircle(double x, double y) {
-        Circle circle = new Circle(10, Color.RED); 
-        circle.setCenterX(x);
-        circle.setCenterY(y);
-        mapPane.getChildren().add(circle); 
-    }
-
     @FXML
     private void abrirPerfil(ActionEvent event) {
         try {
             SceneManager.loadScene("mapademo/EditarPerfil.fxml");
         } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Error al cargar la pantalla de perfil.");
+            mostrarError("No se pudo cargar la pantalla de perfil.");
         }
     }
 
@@ -422,7 +414,7 @@ public class FXMLDocumentController implements Initializable {
             SportActivityApp.getInstance().logout();
             SceneManager.loadScene("/login/Login.fxml");
         } catch (Exception e) {
-            e.printStackTrace();
+            mostrarError("No se pudo cerrar la sesión correctamente.");
         }
     }
     
@@ -499,28 +491,33 @@ public class FXMLDocumentController implements Initializable {
         Optional<ButtonType> result = alert.showAndWait();
         if (result.isPresent() && result.get() == ButtonType.OK) {
             
-            // 1. Borrar de la base de datos usando la librería
             app.removeActivity(seleccionada);
             
-            // 2. Actualizar la lista visual (ListView)
             map_listview.getItems().remove(seleccionada);
             
-            // 3. Limpiar la interfaz si la actividad borrada estaba activa
             if (actividadSeleccionada != null && actividadSeleccionada.getId() == seleccionada.getId()) {
                 actividadSeleccionada = null;
-                graficaElevacion.getData().clear();
-                
+                proyeccionActual = null;
+
+                map_listview.getSelectionModel().clearSelection();
+
+                if (graficaElevacion != null) {
+                    graficaElevacion.getData().clear();
+                }
+
                 if (lblLeyendaVelocidad != null) {
                     lblLeyendaVelocidad.setVisible(false);
                     lblLeyendaVelocidad.setManaged(false);
                 }
-                
-                mapPane.getChildren().removeIf(node -> 
-                    node instanceof javafx.scene.shape.Polyline || 
-                    node instanceof javafx.scene.shape.Circle || 
-                    node instanceof javafx.scene.text.Text || 
-                    node instanceof javafx.scene.shape.Line
-                );
+
+                if (mapPane != null) {
+                    mapPane.getChildren().removeIf(node ->
+                        node instanceof javafx.scene.shape.Polyline ||
+                        node instanceof javafx.scene.shape.Circle ||
+                        node instanceof javafx.scene.text.Text ||
+                        node instanceof javafx.scene.shape.Line
+                    );
+                }
             }
         }
     }
@@ -596,7 +593,24 @@ public class FXMLDocumentController implements Initializable {
     
     private void dibujarActividad(Activity activity) {
         
+        if (activity == null) {
+            mostrarError("No se ha seleccionado ninguna actividad.");
+            return;
+        }
+
+        List<TrackPoint> puntos = activity.getTrackPoints();
+
+        if (puntos == null || puntos.size() < 2) {
+            mostrarError("La actividad seleccionada no contiene suficientes puntos GPS para dibujar la ruta.");
+            return;
+        }
+        
         graficaElevacion.getData().clear(); 
+        
+        if (lblLeyendaVelocidad != null) {
+            lblLeyendaVelocidad.setVisible(false);
+            lblLeyendaVelocidad.setManaged(false);
+        }
         
         actividadSeleccionada = activity;
          
@@ -607,12 +621,10 @@ public class FXMLDocumentController implements Initializable {
         XYChart.Series<Number, Number> series = new XYChart.Series<>();
 
         double distanciaAcumuladaMetros = 0.0;
-        List<TrackPoint> puntos = activity.getTrackPoints();
-        
         
         java.util.List<Double> distanciasKm = new java.util.ArrayList<>();
 
-        if (puntos != null && !puntos.isEmpty()) {
+        if (!puntos.isEmpty()) {
             TrackPoint puntoAnterior = puntos.get(0);
             
             for (TrackPoint puntoActual : puntos) {
@@ -626,31 +638,25 @@ public class FXMLDocumentController implements Initializable {
         }
         graficaElevacion.getData().add(series);
 
-        MapRegion region = app.findMapForActivity(activity);
-
+        MapRegion region = redibujandoPorAnotacion
+            ? activity.getSuggestedMap()
+            : app.findMapForActivity(activity);
+        
         if (region == null) {
-            System.out.println("No hay mapa sugerido para esta actividad.");
-            
-            if (lblLeyendaVelocidad != null) {
-                System.out.println("LEYENDA ENCONTRADA");
-                lblLeyendaVelocidad.setVisible(false);
-                lblLeyendaVelocidad.setManaged(false);
-            } else{
-                System.out.println("LEYENDA ES NULL");
-            }
-            
+            mostrarError("No se ha encontrado un mapa compatible para esta actividad.");
             return;
         }
-        
-        if (lblLeyendaVelocidad != null) {
-            lblLeyendaVelocidad.setText("Velocidad: rojo = más lento · verde = más rápido");
-            lblLeyendaVelocidad.setVisible(true);
-            lblLeyendaVelocidad.setManaged(true);
-        }
 
         
-        buildMap(new File(region.getImagePath()));
-        Image imagenMapa = new Image(new File(region.getImagePath()).toURI().toString());
+        File mapaFile = new File(region.getImagePath());
+
+        if (!mapaFile.exists()) {
+            mostrarError("No se encuentra la imagen del mapa:\n" + region.getImagePath());
+            return;
+        }
+
+        buildMap(mapaFile);
+        Image imagenMapa = new Image(mapaFile.toURI().toString());
 
         
         mapPane.getChildren().removeIf(node -> node instanceof Text || node instanceof Circle || node instanceof javafx.scene.shape.Line);
@@ -663,7 +669,7 @@ public class FXMLDocumentController implements Initializable {
         double maxSpeed = Double.MIN_VALUE;
 
         
-        if (puntos != null && puntos.size() > 1) {
+        if (puntos.size() > 1) {
             for (int i = 0; i < puntos.size() - 1; i++) {
                 double velocidadSegmento = puntos.get(i).speedTo(puntos.get(i+1));
                 if (velocidadSegmento < minSpeed) minSpeed = velocidadSegmento;
@@ -694,6 +700,12 @@ public class FXMLDocumentController implements Initializable {
                 segmento.setStroke(colorTramo);
 
                 mapPane.getChildren().add(segmento);
+            }
+            
+            if (lblLeyendaVelocidad != null) {
+                lblLeyendaVelocidad.setText("Velocidad: rojo = más lento · verde = más rápido");
+                lblLeyendaVelocidad.setVisible(true);
+                lblLeyendaVelocidad.setManaged(true);
             }
         }
         
@@ -761,8 +773,7 @@ public class FXMLDocumentController implements Initializable {
         try {
             SceneManager.loadScene("/mapademo/ResumenMensual.fxml");
         } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("Error al cargar la pantalla de resumen mensual.");
+            mostrarError("No se pudo cargar la pantalla de resumen mensual.");
         }
     }
     
@@ -773,7 +784,7 @@ public class FXMLDocumentController implements Initializable {
                 map_listview.getItems().add(activity);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            mostrarError("No se pudieron cargar las actividades del usuario.");
         }
     }
     
@@ -805,7 +816,6 @@ public class FXMLDocumentController implements Initializable {
         
         Scene scene = new Scene(root);
         
-        // 🎨 Sincronizamos la estética con el mismo CSS limpio de la app principal
         java.net.URL cssUrl = getClass().getResource("/resources/estilos.css");
         if (cssUrl != null) {
             scene.getStylesheets().add(cssUrl.toExternalForm());
@@ -843,10 +853,15 @@ public class FXMLDocumentController implements Initializable {
             );
 
             app.addAnnotation(actividadSeleccionada, annotation);
-            dibujarActividad(actividadSeleccionada);
+            redibujandoPorAnotacion = true;
+            try {
+                dibujarActividad(actividadSeleccionada);
+            } finally {
+                redibujandoPorAnotacion = false;
+            }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            mostrarError("No se pudo crear la anotación de punto.");
         }
     }
     
@@ -941,7 +956,6 @@ public class FXMLDocumentController implements Initializable {
                         );
 
                     } catch (Exception e) {
-                        e.printStackTrace();
                         return null;
                     }
                 }
@@ -952,11 +966,16 @@ public class FXMLDocumentController implements Initializable {
 
             if (result.isPresent()) {
                 app.addAnnotation(actividadSeleccionada, result.get());
-                dibujarActividad(actividadSeleccionada);
+                redibujandoPorAnotacion = true;
+                try {
+                    dibujarActividad(actividadSeleccionada);
+                } finally {
+                    redibujandoPorAnotacion = false;
+                }
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+             mostrarError("No se pudo crear la anotación de texto.");
         }
     }
 
@@ -988,10 +1007,14 @@ public class FXMLDocumentController implements Initializable {
                     );
 
                     app.addAnnotation(actividadSeleccionada, annotation);
-                    dibujarActividad(actividadSeleccionada);
+                    redibujandoPorAnotacion = true;
+                    try {
+                        dibujarActividad(actividadSeleccionada);
+                    } finally {
+                        redibujandoPorAnotacion = false;
+                    }
 
                 } catch (Exception e) {
-                    e.printStackTrace();
                     mostrarError("No se pudo crear el círculo.");
                 }
 
@@ -1100,10 +1123,16 @@ public class FXMLDocumentController implements Initializable {
                     );
 
                     app.addAnnotation(actividadSeleccionada, annotation);
-                    dibujarActividad(actividadSeleccionada);
+                    redibujandoPorAnotacion = true;
+                    try {
+                        dibujarActividad(actividadSeleccionada);
+                    } finally {
+                        redibujandoPorAnotacion = false;
+                    }
 
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    mostrarError("No se pudo crear la línea.");
+
                 }
                 mousePosition.setText("");
                 mapPane.setCursor(javafx.scene.Cursor.DEFAULT);
@@ -1121,7 +1150,7 @@ public class FXMLDocumentController implements Initializable {
     }
     
     @FXML
-        private void abrirHistorialSesiones(ActionEvent event) {
+    private void abrirHistorialSesiones(ActionEvent event) {
         SceneManager.loadScene("mapademo/Historial.fxml");
     }
     

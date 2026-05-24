@@ -104,7 +104,7 @@ public class LoginController implements Initializable {
             stage.setTitle("Recuperar contraseña");
             Scene scene = new Scene(root);
             
-            // 🎨 Aplicamos el archivo CSS unificado para mantener la coherencia visual claro/deportiva
+            
             java.net.URL cssUrl = getClass().getResource("/resources/estilos.css");
             if (cssUrl != null) {
                 scene.getStylesheets().add(cssUrl.toExternalForm());

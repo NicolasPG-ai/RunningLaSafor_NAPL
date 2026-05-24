@@ -135,12 +135,23 @@
                      </VBox.margin>
                   </Label>
                   
-                  <AreaChart fx:id="graficaElevacion" animated="false" createSymbols="false" legendVisible="false" prefHeight="150.0" style="-fx-background-color: transparent;" styleClass="dark-chart" VBox.vgrow="ALWAYS">
+                  <AreaChart fx:id="graficaElevacion" 
+                             animated="false" 
+                             createSymbols="false" 
+                             legendVisible="false" 
+                             prefHeight="150.0" 
+                             style="-fx-background-color: transparent;" 
+                             styleClass="dark-chart" 
+                             VBox.vgrow="ALWAYS">
                     <xAxis>
-                      <NumberAxis fx:id="ejeXDistancia" label="%main.chart.ejeX" side="BOTTOM" />
+                      <NumberAxis fx:id="ejeXDistancia" 
+                                  label="%main.chart.ejeX" 
+                                  side="BOTTOM" />
                     </xAxis>
                     <yAxis>
-                      <NumberAxis fx:id="ejeYAltitud" label="%main.chart.ejeY" side="LEFT" />
+                      <NumberAxis fx:id="ejeYAltitud" 
+                                  label="%main.chart.ejeY" 
+                                  side="LEFT" />
                     </yAxis>
                   </AreaChart>
                   

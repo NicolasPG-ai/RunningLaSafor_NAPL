@@ -19,6 +19,8 @@ public class EstadisticasController implements Initializable {
     // NUEVAS etiquetas para el desnivel (Tarea 6 ampliada)
     @FXML private Label lblDesnivelPositivo;
     @FXML private Label lblDesnivelNegativo;
+    @FXML private Label lblAltitudMinima;
+    @FXML private Label lblAltitudMaxima;
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
@@ -32,6 +34,8 @@ public class EstadisticasController implements Initializable {
         // Inicialización de los nuevos campos
         lblDesnivelPositivo.setText("-- m");
         lblDesnivelNegativo.setText("-- m");
+        lblAltitudMinima.setText("-- m");
+        lblAltitudMaxima.setText("-- m");
     }
 
     /**
@@ -79,7 +83,15 @@ public class EstadisticasController implements Initializable {
         double gain = actividad.getElevationGain();
         double loss = actividad.getElevationLoss();
         
+        
         lblDesnivelPositivo.setText(String.format("+%.0f m", gain));
         lblDesnivelNegativo.setText(String.format("-%.0f m", loss));
+        
+        double minElevation = actividad.getMinElevation();
+        double maxElevation = actividad.getMaxElevation();
+        
+        lblAltitudMinima.setText(String.format("%.0f m", minElevation));
+        lblAltitudMaxima.setText(String.format("%.0f m", maxElevation));
+
     }
 }

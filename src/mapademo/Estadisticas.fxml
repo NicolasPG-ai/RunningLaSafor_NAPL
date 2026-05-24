@@ -40,6 +40,8 @@
                       <RowConstraints minHeight="30.0" vgrow="SOMETIMES" />
                       <RowConstraints minHeight="30.0" vgrow="SOMETIMES" />
                       <RowConstraints minHeight="30.0" vgrow="SOMETIMES" />
+                        <RowConstraints minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
+                        <RowConstraints minHeight="30.0" prefHeight="30.0" vgrow="SOMETIMES" />
                     </rowConstraints>
                      <children>
                         <Label styleClass="dark-field-label" text="%stats.lbl.distancia" />
@@ -58,7 +60,11 @@
                         <Label fx:id="lblDesnivelPositivo" style="-fx-text-fill: #10B981; -fx-font-weight: bold;" text="-- m" GridPane.columnIndex="1" GridPane.rowIndex="4" />
                         
                         <Label styleClass="dark-field-label" text="%stats.lbl.desnivelNeg" GridPane.rowIndex="5" />
-                        <Label fx:id="lblDesnivelNegativo" style="-fx-text-fill: #F87171; -fx-font-weight: bold;" text="-- m" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                        <Label fx:id="lblDesnivelNegativo" style="-fx-text-fill: red; -fx-font-weight: bold;" text="-- m" textFill="RED" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+                        <Label styleClass="dark-field-label" text="%stats.lbl.altitudMinima" GridPane.rowIndex="6" />
+                        <Label fx:id="lblAltitudMinima" text="-- m" textFill="#1e8fff" GridPane.columnIndex="1" GridPane.rowIndex="6" />
+                        <Label styleClass="dark-field-label" text="%stats.lbl.altitudMaxima" GridPane.rowIndex="7" />
+                        <Label fx:id="lblAltitudMaxima" text="-- m" textFill="#e15421" GridPane.columnIndex="1" GridPane.rowIndex="7" />
                      </children>
                   </GridPane>
                </children>
