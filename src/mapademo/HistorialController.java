@@ -117,7 +117,11 @@ public class HistorialController implements Initializable {
                 .map(Session::getDuration)
                 .reduce(Duration.ZERO, Duration::plus);
 
-        lblTiempoTotal.setText(total.toString());
+        long horas = total.toHours();
+        long minutos = total.toMinutesPart();
+        long segundos = total.toSecondsPart();
+
+        lblTiempoTotal.setText(String.format("%02d:%02d:%02d", horas, minutos, segundos));
     }
     @FXML
     private void volver() {

@@ -24,7 +24,6 @@ import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Slider;
-import javafx.scene.control.SplitPane;
 import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -61,7 +60,7 @@ import javafx.scene.control.ColorPicker;
 import javafx.scene.chart.AreaChart;
 import javafx.scene.chart.NumberAxis;
 import javafx.scene.chart.XYChart;
-import javafx.scene.control.Button;
+
 
 public class FXMLDocumentController implements Initializable {
 
@@ -77,22 +76,15 @@ public class FXMLDocumentController implements Initializable {
     @FXML private ListView<Activity> map_listview;
     @FXML private ScrollPane map_scrollpane;
     @FXML private Slider zoom_slider;
-    private MenuButton map_pin;
 
     @FXML private Label mousePosition;
-    @FXML private SplitPane splitPane;
     @FXML private MenuButton menuPerfil;
     
     // --- NUEVAS VARIABLES DEL FXML (TAREA 8) ---
     @FXML private AreaChart<Number, Number> graficaElevacion;
     @FXML private NumberAxis ejeXDistancia;
     @FXML private NumberAxis ejeYAltitud;
-    @FXML
-    private Button btnImportarGPX;
-    @FXML
-    private Button btnVerEstadisticas;
-    @FXML
-    private Button btnBorrarActividad;
+
     @FXML
     private Label lblLeyendaVelocidad;
 
@@ -394,20 +386,13 @@ public class FXMLDocumentController implements Initializable {
         }
     }
 
-    private void addCircle(double x, double y) {
-        Circle circle = new Circle(10, Color.RED); 
-        circle.setCenterX(x);
-        circle.setCenterY(y);
-        mapPane.getChildren().add(circle); 
-    }
-
     @FXML
     private void abrirPerfil(ActionEvent event) {
         try {
             SceneManager.loadScene("mapademo/EditarPerfil.fxml");
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Error al cargar la pantalla de perfil.");
+            System.out.println("No se pudo cargar la pantalla de perfil.");
         }
     }
 
@@ -596,7 +581,24 @@ public class FXMLDocumentController implements Initializable {
     
     private void dibujarActividad(Activity activity) {
         
+        if (activity == null) {
+            mostrarError("No se ha seleccionado ninguna actividad.");
+            return;
+        }
+
+        List<TrackPoint> puntos = activity.getTrackPoints();
+
+        if (puntos == null || puntos.size() < 2) {
+            mostrarError("La actividad seleccionada no contiene suficientes puntos GPS para dibujar la ruta.");
+            return;
+        }
+        
         graficaElevacion.getData().clear(); 
+        
+        if (lblLeyendaVelocidad != null) {
+            lblLeyendaVelocidad.setVisible(false);
+            lblLeyendaVelocidad.setManaged(false);
+        }
         
         actividadSeleccionada = activity;
          
@@ -607,12 +609,10 @@ public class FXMLDocumentController implements Initializable {
         XYChart.Series<Number, Number> series = new XYChart.Series<>();
 
         double distanciaAcumuladaMetros = 0.0;
-        List<TrackPoint> puntos = activity.getTrackPoints();
-        
         
         java.util.List<Double> distanciasKm = new java.util.ArrayList<>();
 
-        if (puntos != null && !puntos.isEmpty()) {
+        if (!puntos.isEmpty()) {
             TrackPoint puntoAnterior = puntos.get(0);
             
             for (TrackPoint puntoActual : puntos) {
@@ -627,30 +627,22 @@ public class FXMLDocumentController implements Initializable {
         graficaElevacion.getData().add(series);
 
         MapRegion region = app.findMapForActivity(activity);
-
+        
         if (region == null) {
-            System.out.println("No hay mapa sugerido para esta actividad.");
-            
-            if (lblLeyendaVelocidad != null) {
-                System.out.println("LEYENDA ENCONTRADA");
-                lblLeyendaVelocidad.setVisible(false);
-                lblLeyendaVelocidad.setManaged(false);
-            } else{
-                System.out.println("LEYENDA ES NULL");
-            }
-            
+            mostrarError("No se ha encontrado un mapa compatible para esta actividad.");
             return;
         }
-        
-        if (lblLeyendaVelocidad != null) {
-            lblLeyendaVelocidad.setText("Velocidad: rojo = más lento · verde = más rápido");
-            lblLeyendaVelocidad.setVisible(true);
-            lblLeyendaVelocidad.setManaged(true);
-        }
 
         
-        buildMap(new File(region.getImagePath()));
-        Image imagenMapa = new Image(new File(region.getImagePath()).toURI().toString());
+        File mapaFile = new File(region.getImagePath());
+
+        if (!mapaFile.exists()) {
+            mostrarError("No se encuentra la imagen del mapa:\n" + region.getImagePath());
+            return;
+        }
+
+        buildMap(mapaFile);
+        Image imagenMapa = new Image(mapaFile.toURI().toString());
 
         
         mapPane.getChildren().removeIf(node -> node instanceof Text || node instanceof Circle || node instanceof javafx.scene.shape.Line);
@@ -663,7 +655,7 @@ public class FXMLDocumentController implements Initializable {
         double maxSpeed = Double.MIN_VALUE;
 
         
-        if (puntos != null && puntos.size() > 1) {
+        if (puntos.size() > 1) {
             for (int i = 0; i < puntos.size() - 1; i++) {
                 double velocidadSegmento = puntos.get(i).speedTo(puntos.get(i+1));
                 if (velocidadSegmento < minSpeed) minSpeed = velocidadSegmento;
@@ -694,6 +686,12 @@ public class FXMLDocumentController implements Initializable {
                 segmento.setStroke(colorTramo);
 
                 mapPane.getChildren().add(segmento);
+            }
+            
+            if (lblLeyendaVelocidad != null) {
+                lblLeyendaVelocidad.setText("Velocidad: rojo = más lento · verde = más rápido");
+                lblLeyendaVelocidad.setVisible(true);
+                lblLeyendaVelocidad.setManaged(true);
             }
         }
         
@@ -762,7 +760,7 @@ public class FXMLDocumentController implements Initializable {
             SceneManager.loadScene("/mapademo/ResumenMensual.fxml");
         } catch (Exception e) {
             e.printStackTrace();
-            System.out.println("Error al cargar la pantalla de resumen mensual.");
+            System.out.println("No se pudo cargar la pantalla de resumen mensual.");
         }
     }
     
