@@ -29,14 +29,12 @@
  * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
  * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
-/* ==========================================================================
-   1. VARIABLES Y BASE COMÚN (Estilo General de la App)
-   ========================================================================== */
+
+   
 .root {
     -fx-font-family: 'Segoe UI', system-ui, sans-serif;
 }
 
-/* Custom Scrollbars elegantes para no romper la estética oscura */
 .scroll-pane {
     -fx-background-color: transparent;
 }
@@ -51,11 +49,7 @@
     -fx-background-color: #3A3A42;
 }
 
-/* ==========================================================================
-   2. LOGIN Y REGISTRO (Formularios e Inputs)
-   ========================================================================== */
 
-/* Campos de texto y contraseñas */
 .text-field, .password-field {
     -fx-background-color: #1E1E24;
     -fx-background-radius: 8;
@@ -66,14 +60,14 @@
     -fx-font-size: 14px;
 }
 
-/* Efecto foco al hacer clic en los inputs (Acento Azul Neón sutil) */
+
 .text-field:focused, .password-field:focused {
     -fx-border-color: #00E5FF;
     -fx-background-color: #212129;
     -fx-effect: dropshadow(gaussian, rgba(0,229,255,0.1), 4, 0, 0, 0);
 }
 
-/* Enlaces / Hyperlinks (Recuperar contraseña, Registrarse) */
+
 .hyperlink {
     -fx-text-fill: #00E5FF;
     -fx-underline: false;
@@ -89,22 +83,15 @@
     -fx-text-fill: #00E5FF;
 }
 
-/* Botones genéricos de Login/Registro */
 .button {
     -fx-transition: all 0.2s ease-in-out;
 }
 
-/* Estado deshabilitado de botones (cuando faltan campos) */
 .button:disabled {
     -fx-opacity: 0.4;
     -fx-cursor: default;
 }
 
-/* ==========================================================================
-   3. PÁGINA PRINCIPAL (Componentes de Control y Navegación)
-   ========================================================================== */
-
-/* BARRA DE MENÚS SUPERIOR (MenuBar) */
 .dark-menu-bar {
     -fx-background-color: #25252D;
     -fx-background-radius: 8;
@@ -112,7 +99,6 @@
     -fx-border-radius: 8;
 }
 
-/* Texto de las pestañas principales (Actividad, Mapas, Ayuda) */
 .dark-menu-bar .menu .label {
     -fx-text-fill: #E2E8F0 !important;
     -fx-font-weight: bold;
@@ -123,7 +109,6 @@
     -fx-background-radius: 6;
 }
 
-/* MENÚS DESPLEGABLES INTERIORES (ContextMenu de JavaFX) */
 .context-menu {
     -fx-background-color: #1E1E24;
     -fx-border-color: #3A3A42;
@@ -142,15 +127,13 @@
     -fx-font-size: 13px;
 }
 
-/* Hover en las opciones internas del menú */
 .context-menu .menu-item:focused {
     -fx-background-color: #25252D;
 }
 .context-menu .menu-item:focused .label {
-    -fx-text-fill: #00E5FF !important; /* Destello azul neón fino e inteligente */
+    -fx-text-fill: #00E5FF !important; 
 }
 
-/* BOTÓN DESPLEGABLE DE PERFIL (MenuButton) */
 .dark-menu-button {
     -fx-background-color: #25252D;
     -fx-background-radius: 8;
@@ -163,10 +146,9 @@
 }
 .dark-menu-button:hover {
     -fx-background-color: #2D2D35;
-    -fx-border-color: #00E5FF; /* Ilumina el contorno al pasar el cursor */
+    -fx-border-color: #00E5FF;
 }
 
-/* LISTVIEW LATERAL (Historial/Rutas) */
 .dark-list-view {
     -fx-background-color: #121214;
     -fx-background-radius: 10;
@@ -185,16 +167,15 @@
     -fx-background-color: #1E1E24;
     -fx-text-fill: #FFFFFF;
 }
-/* Elemento seleccionado en la lista lateral */
+
 .dark-list-view .list-cell:filled:selected {
     -fx-background-color: #25252D;
     -fx-text-fill: #00E5FF;
     -fx-font-weight: bold;
     -fx-border-color: #00E5FF;
-    -fx-border-width: 0 0 0 4; /* Indicador lateral cian */
+    -fx-border-width: 0 0 0 4; 
 }
 
-/* SLIDER DE ZOOM ESTILIZADO */
 .dark-slider .track {
     -fx-background-color: #25252D;
     -fx-background-radius: 4;
@@ -207,38 +188,28 @@
 .dark-slider .thumb:hover {
     -fx-background-color: #80F2FF;
 }
-
-/* ==========================================================================
-   4. GRÁFICA DE TELEMETRÍA (AreaChart)
-   ========================================================================== */
 .dark-chart .axis {
-    -fx-tick-label-fill: #94A3B8; /* Números legibles en gris claro */
+    -fx-tick-label-fill: #94A3B8;
     -fx-font-size: 11px;
 }
 .dark-chart .axis-label {
-    -fx-text-fill: #00E5FF; /* Nombre de los ejes en azul neón */
+    -fx-text-fill: #00E5FF;
     -fx-font-weight: bold;
 }
 .dark-chart .chart-plot-background {
     -fx-background-color: #1E1E24;
 }
 .dark-chart .chart-vertical-grid-lines, .dark-chart .chart-horizontal-grid-lines {
-    -fx-stroke: #2D2D35; /* Cuadrícula de fondo atenuada */
+    -fx-stroke: #2D2D35;
 }
 
-/* Configuración de la curva de datos (Relleno y Línea) */
 .dark-chart .chart-series-area-fill {
-    -fx-fill: rgba(0, 229, 255, 0.08); /* Sutil velo cian debajo de la gráfica */
+    -fx-fill: rgba(0, 229, 255, 0.08);
 }
 .dark-chart .chart-series-area-line {
-    -fx-stroke: #00E5FF; /* Línea cian neón nítida */
+    -fx-stroke: #00E5FF;
     -fx-stroke-width: 2.5px;
 }
-/* ==========================================================================
-   5. COMPONENTES EXTRA PARA PANELES DE CONFIGURACIÓN Y FORMULARIOS
-   ========================================================================== */
-
-/* Etiquetas de los campos de texto secundarios */
 .dark-form-label {
     -fx-text-fill: #94A3B8;
     -fx-font-size: 13px;
@@ -246,7 +217,6 @@
     -fx-padding: 2 0 0 2;
 }
 
-/* Botón Principal (Guardar / Confirmar) - Azul Neón Elegante */
 .dark-primary-button {
     -fx-background-color: #00E5FF;
     -fx-text-fill: #121214;
@@ -260,7 +230,6 @@
     -fx-effect: dropshadow(gaussian, rgba(0,229,255,0.2), 8, 0, 0, 0);
 }
 
-/* Botón Secundario (Seleccionar archivo, Examinar) - Superficie Gris */
 .dark-secondary-button {
     -fx-background-color: #25252D;
     -fx-text-fill: #E2E8F0;
@@ -275,7 +244,6 @@
     -fx-border-color: #94A3B8;
 }
 
-/* Botón Cancelar (Estilo Fantasma / Minimalista) */
 .dark-ghost-button {
     -fx-background-color: transparent;
     -fx-text-fill: #94A3B8;
@@ -287,11 +255,7 @@
     -fx-background-color: rgba(255, 255, 255, 0.05);
     -fx-text-fill: #E2E8F0;
 }
-/* ==========================================================================
-   6. PANTALLA RESUMEN MENSUAL Y DASHBOARDS
-   ========================================================================== */
 
-/* Tarjetas Estadísticas Elevadas */
 .dark-stat-card {
     -fx-background-color: #1E1E24;
     -fx-background-radius: 12;
@@ -300,7 +264,6 @@
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.2), 8, 0, 0, 3);
 }
 
-/* Título superior interno de cada tarjeta */
 .dark-stat-card .dark-card-title {
     -fx-text-fill: #94A3B8;
     -fx-font-size: 12px;
@@ -308,7 +271,6 @@
     -fx-padding: 0 0 4 0;
 }
 
-/* SELECTORES DESPLEGABLES (ComboBox) - CORREGIDO */
 .dark-combo-box {
     -fx-background-color: #1E1E24;
     -fx-background-radius: 8;
@@ -317,20 +279,17 @@
     -fx-padding: 2;
 }
 
-/* Color del texto cuando ya hay un elemento seleccionado */
 .dark-combo-box .label {
     -fx-text-fill: #E2E8F0 !important;
     -fx-font-size: 13px;
 }
 
-/* CRÍTICO: Color del texto de sugerencia (Prompt Text) cuando no hay nada seleccionado */
 .dark-combo-box:empty, 
 .dark-combo-box .text-input,
 .dark-combo-box:text-input {
     -fx-prompt-text-fill: #94A3B8 !important;
 }
 
-/* Alternativa de control para asegurar la visibilidad de la celda principal */
 .dark-combo-box .list-cell {
     -fx-text-fill: #E2E8F0 !important;
 }
@@ -344,15 +303,14 @@
     -fx-border-color: #00E5FF;
 }
 
-/* El botón de flecha del ComboBox */
+
 .dark-combo-box .arrow-button {
     -fx-background-color: transparent;
 }
 .dark-combo-box .arrow {
-    -fx-background-color: #E2E8F0; /* Flecha más clara y visible */
+    -fx-background-color: #E2E8F0; 
 }
 
-/* Lista flotante interna que se despliega al abrir el ComboBox */
 .dark-combo-box .list-view {
     -fx-background-color: #1E1E24;
     -fx-border-color: #3A3A42;
@@ -368,9 +326,6 @@
     -fx-background-color: #25252D;
     -fx-text-fill: #00E5FF !important;
 }
-/* ==========================================================================
-   7. TABLAS DE DATOS (TableView Modo Oscuro Premium)
-   ========================================================================== */
 
 .dark-table {
     -fx-background-color: transparent;
@@ -381,7 +336,7 @@
     -fx-padding: 0;
 }
 
-/* Cabecera de la tabla (Header) */
+
 .dark-table .column-header-background {
     -fx-background-color: #1E1E24;
     -fx-background-radius: 10 10 0 0;
@@ -397,7 +352,7 @@
     -fx-font-size: 13px;
 }
 
-/* Filas de la tabla (Cells) */
+
 .dark-table .table-row-cell {
     -fx-background-color: #141416;
     -fx-border-color: #1E1E24 transparent transparent transparent;
@@ -407,7 +362,7 @@
     -fx-background-color: #18181C;
 }
 
-/* Comportamiento al pasar el ratón (Hover) y seleccionar */
+
 .dark-table .table-row-cell:hover {
     -fx-background-color: #25252D;
 }
@@ -420,14 +375,13 @@
     -fx-font-weight: bold;
 }
 
-/* Celdas de texto individuales */
+
 .dark-table .table-cell {
     -fx-text-fill: #E2E8F0;
     -fx-padding: 10 15 10 15;
     -fx-alignment: center-left;
 }
 
-/* Eliminar la barra de relleno fantasma que añade JavaFX a la derecha */
 .dark-table .placeholder .label {
     -fx-text-fill: #64748B;
 }
@@ -435,7 +389,6 @@
     -fx-background-color: transparent;
 }
 
-/* Contenedor de resumen inferior */
 .dark-summary-panel {
     -fx-background-color: #1E1E24;
     -fx-background-radius: 12;
@@ -456,11 +409,7 @@
     -fx-font-weight: bold;
     -fx-font-size: 13px;
 }
-/* ==========================================================================
-   8. FORMULARIOS Y EDICIÓN DE PERFIL (Inputs & Cards)
-   ========================================================================== */
 
-/* Tarjeta contenedora del formulario */
 .dark-form-card {
     -fx-background-color: #1E1E24;
     -fx-background-radius: 16;
@@ -469,14 +418,12 @@
     -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.3), 15, 0, 0, 5);
 }
 
-/* Etiquetas de campo */
 .dark-field-label {
     -fx-text-fill: #94A3B8;
     -fx-font-size: 13px;
     -fx-font-weight: bold;
 }
 
-/* Entradas de texto (TextField y PasswordField) */
 .dark-input-field {
     -fx-background-color: #121214;
     -fx-text-fill: #E2E8F0;
@@ -490,7 +437,6 @@
     -fx-background-color: #141418;
 }
 
-/* Control del Selector de Fecha (DatePicker) */
 .dark-date-picker {
     -fx-background-color: #121214;
     -fx-background-radius: 6;
@@ -512,13 +458,11 @@
     -fx-background-color: #00E5FF;
 }
 
-/* Alertas de error debajo de los inputs */
 .dark-error-label {
-    -fx-text-fill: #F87171 !important; /* Rojo pastel de alto contraste */
+    -fx-text-fill: #F87171 !important; 
     -fx-font-size: 11px;
 }
 
-/* Caja contenedora para la selección dinámica de avatares */
 .dark-avatar-picker-box {
     -fx-border-color: #3A3A42;
     -fx-border-radius: 8;

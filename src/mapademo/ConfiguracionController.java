@@ -28,18 +28,17 @@ public class ConfiguracionController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // Asignación de cursores de mano para los botones de acción
+        
         btnGuardar.setCursor(Cursor.HAND);
         btnCancelar.setCursor(Cursor.HAND);
 
-        // Carga de idiomas disponibles
         ObservableList<String> idiomasDisponibles = FXCollections.observableArrayList(
             "Español", 
             "English"
         );
         cmbIdioma.setItems(idiomasDisponibles);
 
-        // Recuperar preferencia de idioma del usuario actual
+        
         String idiomaActual = prefs.get(getClaveIdiomaUsuario(), "Español");
         cmbIdioma.setValue(idiomaActual);
     }
@@ -54,12 +53,12 @@ public class ConfiguracionController implements Initializable {
         }
 
         try {
-            // Guardar solo el idioma en el registro de preferencias del usuario
+            
             prefs.put(getClaveIdiomaUsuario(), idiomaSeleccionado);
 
             mostrarAlerta(Alert.AlertType.INFORMATION, "Éxito", "La configuración se ha guardado correctamente.");
             
-            // Regresar a la pantalla principal
+           
             SceneManager.loadScene("/mapademo/FXMLDocument.fxml");
             
         } catch (Exception e) {

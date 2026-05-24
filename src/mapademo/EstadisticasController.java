@@ -9,14 +9,14 @@ import upv.ipc.sportlib.Activity;
 
 public class EstadisticasController implements Initializable {
 
-    // Etiquetas existentes
+    
     @FXML private Label lblNombreRuta;
     @FXML private Label lblDistancia;
     @FXML private Label lblDuracion;
     @FXML private Label lblVelocidad;
     @FXML private Label lblRitmo;
 
-    // NUEVAS etiquetas para el desnivel (Tarea 6 ampliada)
+    
     @FXML private Label lblDesnivelPositivo;
     @FXML private Label lblDesnivelNegativo;
     @FXML private Label lblAltitudMinima;
@@ -24,14 +24,14 @@ public class EstadisticasController implements Initializable {
 
     @Override
     public void initialize(URL url, ResourceBundle rb) {
-        // Inicialización con guiones
+        
         lblNombreRuta.setText("Cargando...");
         lblDistancia.setText("-- km");
         lblDuracion.setText("--:--:--");
         lblVelocidad.setText("-- km/h");
         lblRitmo.setText("-- min/km");
         
-        // Inicialización de los nuevos campos
+        
         lblDesnivelPositivo.setText("-- m");
         lblDesnivelNegativo.setText("-- m");
         lblAltitudMinima.setText("-- m");
@@ -47,23 +47,23 @@ public class EstadisticasController implements Initializable {
             return;
         }
 
-        // 1. Nombre de la ruta
+        
         String nombre = actividad.getName();
         lblNombreRuta.setText((nombre != null && !nombre.isEmpty()) ? nombre : "Ruta sin nombre");
 
-        // 2. Distancia (de metros a km)
+       
         double metros = actividad.getTotalDistance();
         double km = metros / 1000.0;
         lblDistancia.setText(String.format("%.2f km", km));
 
-        // 3. Duración (de segundos a HH:mm:ss)
+        
         long totalSegundos = actividad.getDuration().getSeconds();
         long horas = totalSegundos / 3600;
         long minutos = (totalSegundos % 3600) / 60;
         long segundos = totalSegundos % 60;
         lblDuracion.setText(String.format("%02d:%02d:%02d", horas, minutos, segundos));
 
-        // 4. Velocidad y Ritmo
+       
         if (totalSegundos > 0 && km > 0) {
             double horasTotales = totalSegundos / 3600.0;
             double velocidad = km / horasTotales;
@@ -78,8 +78,7 @@ public class EstadisticasController implements Initializable {
             lblRitmo.setText("00:00 min/km");
         }
 
-        // 5. NUEVO: Desniveles (Datos directos de la librería)
-        // Usamos %.0f porque el desnivel se suele mostrar sin decimales en metros
+      
         double gain = actividad.getElevationGain();
         double loss = actividad.getElevationLoss();
         

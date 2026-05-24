@@ -62,10 +62,7 @@ public class ResumenMensualController implements Initializable {
         actualizarResumen();
     }
 
-    /**
-     * Este método hace el filtrado y las matemáticas. 
-     * Debes conectarlo al evento "On Action" de los dos ComboBox en Scene Builder.
-     */
+    
     @FXML
     private void actualizarResumen() {
         User usuario = app.getCurrentUser();
