@@ -392,8 +392,7 @@ public class FXMLDocumentController implements Initializable {
         try {
             SceneManager.loadScene("mapademo/EditarPerfil.fxml");
         } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("No se pudo cargar la pantalla de perfil.");
+            mostrarError("No se pudo cargar la pantalla de perfil.");
         }
     }
 
@@ -408,7 +407,7 @@ public class FXMLDocumentController implements Initializable {
             SportActivityApp.getInstance().logout();
             SceneManager.loadScene("/login/Login.fxml");
         } catch (Exception e) {
-            e.printStackTrace();
+            mostrarError("No se pudo cerrar la sesión correctamente.");
         }
     }
     
@@ -767,8 +766,7 @@ public class FXMLDocumentController implements Initializable {
         try {
             SceneManager.loadScene("/mapademo/ResumenMensual.fxml");
         } catch (Exception e) {
-            e.printStackTrace();
-            System.out.println("No se pudo cargar la pantalla de resumen mensual.");
+            mostrarError("No se pudo cargar la pantalla de resumen mensual.");
         }
     }
     
@@ -779,7 +777,7 @@ public class FXMLDocumentController implements Initializable {
                 map_listview.getItems().add(activity);
             }
         } catch (Exception e) {
-            e.printStackTrace();
+            mostrarError("No se pudieron cargar las actividades del usuario.");
         }
     }
     
@@ -850,11 +848,14 @@ public class FXMLDocumentController implements Initializable {
 
             app.addAnnotation(actividadSeleccionada, annotation);
             redibujandoPorAnotacion = true;
-            dibujarActividad(actividadSeleccionada);
-            redibujandoPorAnotacion = false;
+            try {
+                dibujarActividad(actividadSeleccionada);
+            } finally {
+                redibujandoPorAnotacion = false;
+            }
 
         } catch (Exception e) {
-            e.printStackTrace();
+            mostrarError("No se pudo crear la anotación de punto.");
         }
     }
     
@@ -949,7 +950,6 @@ public class FXMLDocumentController implements Initializable {
                         );
 
                     } catch (Exception e) {
-                        e.printStackTrace();
                         return null;
                     }
                 }
@@ -961,12 +961,15 @@ public class FXMLDocumentController implements Initializable {
             if (result.isPresent()) {
                 app.addAnnotation(actividadSeleccionada, result.get());
                 redibujandoPorAnotacion = true;
-                dibujarActividad(actividadSeleccionada);
-                redibujandoPorAnotacion = false;
+                try {
+                    dibujarActividad(actividadSeleccionada);
+                } finally {
+                    redibujandoPorAnotacion = false;
+                }
             }
 
         } catch (Exception e) {
-            e.printStackTrace();
+             mostrarError("No se pudo crear la anotación de texto.");
         }
     }
 
@@ -999,11 +1002,13 @@ public class FXMLDocumentController implements Initializable {
 
                     app.addAnnotation(actividadSeleccionada, annotation);
                     redibujandoPorAnotacion = true;
-                    dibujarActividad(actividadSeleccionada);
-                    redibujandoPorAnotacion = false;
+                    try {
+                        dibujarActividad(actividadSeleccionada);
+                    } finally {
+                        redibujandoPorAnotacion = false;
+                    }
 
                 } catch (Exception e) {
-                    e.printStackTrace();
                     mostrarError("No se pudo crear el círculo.");
                 }
 
@@ -1113,11 +1118,15 @@ public class FXMLDocumentController implements Initializable {
 
                     app.addAnnotation(actividadSeleccionada, annotation);
                     redibujandoPorAnotacion = true;
-                    dibujarActividad(actividadSeleccionada);
-                    redibujandoPorAnotacion = false;
+                    try {
+                        dibujarActividad(actividadSeleccionada);
+                    } finally {
+                        redibujandoPorAnotacion = false;
+                    }
 
                 } catch (Exception e) {
-                    e.printStackTrace();
+                    mostrarError("No se pudo crear la línea.");
+
                 }
                 mousePosition.setText("");
                 mapPane.setCursor(javafx.scene.Cursor.DEFAULT);
@@ -1135,7 +1144,7 @@ public class FXMLDocumentController implements Initializable {
     }
     
     @FXML
-        private void abrirHistorialSesiones(ActionEvent event) {
+    private void abrirHistorialSesiones(ActionEvent event) {
         SceneManager.loadScene("mapademo/Historial.fxml");
     }
     
