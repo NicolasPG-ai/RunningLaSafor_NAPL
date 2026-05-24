@@ -809,7 +809,6 @@ public class FXMLDocumentController implements Initializable {
         
         Scene scene = new Scene(root);
         
-        // 🎨 Sincronizamos la estética con el mismo CSS limpio de la app principal
         java.net.URL cssUrl = getClass().getResource("/resources/estilos.css");
         if (cssUrl != null) {
             scene.getStylesheets().add(cssUrl.toExternalForm());
