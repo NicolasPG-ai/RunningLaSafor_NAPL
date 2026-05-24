@@ -220,11 +220,18 @@ public class FXMLDocumentController implements Initializable {
         cargarActividadesUsuario();
 
         User user = app.getCurrentUser();
+        String textoBienvenido = "Bienvenido"; 
+
+        
+        if (rb != null && rb.containsKey("main.lbl.bienvenido")) {
+            textoBienvenido = rb.getString("main.lbl.bienvenido");
+        }
+
         if (user != null) {
-            welcomeLabel.setText("Bienvenido, " + user.getNickName());
+            welcomeLabel.setText(textoBienvenido + ", " + user.getNickName());
             cargarAvatarUsuario();
         } else {
-            welcomeLabel.setText("Bienvenido");
+            welcomeLabel.setText(textoBienvenido);
             cargarAvatarUsuario();
         }
 
