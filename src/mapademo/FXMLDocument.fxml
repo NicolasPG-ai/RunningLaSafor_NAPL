@@ -145,12 +145,12 @@
                              VBox.vgrow="ALWAYS">
                     <xAxis>
                       <NumberAxis fx:id="ejeXDistancia" 
-                                  label="%main.chart.ejeX" 
+                                  label="%main.grafica.distancia" 
                                   side="BOTTOM" />
                     </xAxis>
                     <yAxis>
                       <NumberAxis fx:id="ejeYAltitud" 
-                                  label="%main.chart.ejeY" 
+                                  label="%main.grafica.altitud" 
                                   side="LEFT" />
                     </yAxis>
                   </AreaChart>
