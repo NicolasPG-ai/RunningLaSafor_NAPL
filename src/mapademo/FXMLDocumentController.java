@@ -238,21 +238,21 @@ public class FXMLDocumentController implements Initializable {
         try {
             User usuarioActivo = SportActivityApp.getInstance().getCurrentUser();
             if (usuarioActivo != null) {
-                // 1. Forzar nombre de usuario actualizado de la BD
+               
                 String nickBD = usuarioActivo.getNickName();
                 DatosCompartidos.nombreUsuario = nickBD;
                 menuPerfil.setText(nickBD);
 
-                // 2. Forzar lectura del Avatar del path actual del usuario en la BD
+               
                 String pathBD = usuarioActivo.getAvatarPath();
                 if (pathBD != null && !pathBD.isEmpty()) {
                     File file = new File(pathBD);
                     if (file.exists()) {
                         Image img = new Image(file.toURI().toString());
-                        DatosCompartidos.avatarElegido = img; // Sincroniza la caché global
+                        DatosCompartidos.avatarElegido = img;
                         
                         ImageView imgAvatar = new ImageView(img);
-                        imgAvatar.setFitWidth(24); // Tamaño ideal compacto de icono de menú
+                        imgAvatar.setFitWidth(24); 
                         imgAvatar.setFitHeight(24);
                         imgAvatar.setPreserveRatio(true);
                         menuPerfil.setGraphic(imgAvatar);
@@ -525,10 +525,10 @@ public class FXMLDocumentController implements Initializable {
     @FXML
     private void eliminarMapa(ActionEvent event) {
         try {
-            // 1. Obtener solo los mapas que NO están en uso por ninguna actividad
+           
             List<MapRegion> mapasBorrables = app.getUnusedMapRegions();
 
-            // Si no hay mapas que se puedan borrar, avisamos al usuario y salimos
+           
             if (mapasBorrables == null || mapasBorrables.isEmpty()) {
                 Alert alert = new Alert(Alert.AlertType.INFORMATION);
                 alert.setTitle("Eliminar Mapa");
@@ -538,13 +538,13 @@ public class FXMLDocumentController implements Initializable {
                 return;
             }
 
-            // 2. Extraer los nombres de los mapas para mostrarlos en el desplegable
+           
             List<String> nombresMapas = new ArrayList<>();
             for (MapRegion mapa : mapasBorrables) {
                 nombresMapas.add(mapa.getName());
             }
 
-            // 3. Crear el diálogo de selección (ChoiceDialog)
+            
             ChoiceDialog<String> dialog = new ChoiceDialog<>(nombresMapas.get(0), nombresMapas);
             dialog.setTitle("Eliminar mapa");
             dialog.setHeaderText("Selecciona el mapa que deseas eliminar");
@@ -556,7 +556,7 @@ public class FXMLDocumentController implements Initializable {
                 String nombreSeleccionado = resultado.get();
                 MapRegion mapaSeleccionado = null;
 
-                // Buscar el objeto MapRegion correspondiente al nombre seleccionado
+                
                 for (MapRegion mapa : mapasBorrables) {
                     if (mapa.getName().equals(nombreSeleccionado)) {
                         mapaSeleccionado = mapa;
@@ -565,7 +565,7 @@ public class FXMLDocumentController implements Initializable {
                 }
 
                 if (mapaSeleccionado != null) {
-                    // 4. Pedir confirmación final antes de borrar
+                    
                     Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
                     confirm.setTitle("Confirmar borrado");
                     confirm.setHeaderText("¿Estás seguro de que deseas eliminar el mapa '" + mapaSeleccionado.getName() + "'?");
@@ -574,7 +574,7 @@ public class FXMLDocumentController implements Initializable {
                     Optional<ButtonType> confirmResult = confirm.showAndWait();
                     if (confirmResult.isPresent() && confirmResult.get() == ButtonType.OK) {
                         
-                        // 5. Borrar de la base de datos usando la librería
+                       
                         app.removeMapRegion(mapaSeleccionado);
                         
                         Alert success = new Alert(Alert.AlertType.INFORMATION);
@@ -591,6 +591,8 @@ public class FXMLDocumentController implements Initializable {
         }
     }
     
+    //IA: Generación de la gráfica de elevación 
+    //y sincronización del punto del perfil con el mapa.
     private void dibujarActividad(Activity activity) {
         
         if (activity == null) {
@@ -665,6 +667,8 @@ public class FXMLDocumentController implements Initializable {
         MapProjection projection = new MapProjection(region, imagenMapa.getWidth(), imagenMapa.getHeight());
         proyeccionActual = projection;
         
+        //IA: Cálculo de velocidades por tramo y 
+        //coloreado progresivo del recorrido según velocidad.
         double minSpeed = Double.MAX_VALUE;
         double maxSpeed = Double.MIN_VALUE;
 
@@ -833,7 +837,9 @@ public class FXMLDocumentController implements Initializable {
         alert.showAndWait();
     }
 }
-    
+    //IA: Creación de anotaciones sobre el mapa usando 
+    //coordenadas geográficas y color personalizado. 
+    //En todos los addAnnotation.
     private void addAnnotationPoint(double x, double y) {
         try {
             String color = seleccionarColor("Nueva anotación de punto", Color.DODGERBLUE);
@@ -865,6 +871,9 @@ public class FXMLDocumentController implements Initializable {
         }
     }
     
+    //IA: Utilidades para seleccionar, guardar 
+    //y recuperar colores de anotaciones. En los métodos
+    //de los colores.
     private String seleccionarColor(String titulo, Color colorInicial) {
         Dialog<Color> dialog = new Dialog<>();
         dialog.setTitle(titulo);

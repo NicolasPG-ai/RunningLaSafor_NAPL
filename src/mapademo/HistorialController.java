@@ -64,6 +64,8 @@ public class HistorialController implements Initializable {
         DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm:ss");
     
     
+    //IA: Configuración de tabla de historial de sesiones 
+    //y cálculo de totales acumulados.
     @Override
     public void initialize(URL url, ResourceBundle rb) {
 

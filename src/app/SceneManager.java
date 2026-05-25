@@ -11,6 +11,9 @@ import mapademo.ConfiguracionController;
 import upv.ipc.sportlib.SportActivityApp;
 import upv.ipc.sportlib.User;
 
+
+//IA: Clase auxiliar para centralizar el cambio de escenas 
+//y aplicar idioma/tema de forma común.
 public class SceneManager {
 
     private static Stage primaryStage;
@@ -21,17 +24,17 @@ public class SceneManager {
 
     public static void loadScene(String fxmlPath) {
         try {
-            // 1. Cargar las preferencias únicamente de idioma
+            
             Preferences prefs = Preferences.userNodeForPackage(ConfiguracionController.class);
             String idioma = prefs.get(getClaveIdiomaUsuario(), "Español");
 
-            // 2. Configurar la localización y el ResourceBundle
+            
             Locale locale = idioma.equals("English")
                     ? Locale.forLanguageTag("en")
                     : Locale.forLanguageTag("es");
             ResourceBundle bundle = ResourceBundle.getBundle("mapademo.mensajes", locale);
 
-            // 3. Inicializar el FXMLLoader con su correspondiente bundle
+            
             FXMLLoader loader = new FXMLLoader();
             loader.setResources(bundle);
             
@@ -44,7 +47,7 @@ public class SceneManager {
 
             Parent root = loader.load();
 
-            // 4. Asignar o refrescar la raíz de la escena
+            
             Scene scene = primaryStage.getScene();
             if (scene == null) {
                 scene = new Scene(root);
@@ -52,9 +55,6 @@ public class SceneManager {
             } else {
                 scene.setRoot(root);
             }
-
-            // Nota: Ya no inyectamos CSS dinámicamente desde aquí porque cada FXML 
-            // ya apunta a su hoja "@../resources/estilos.css" en modo claro.
 
             primaryStage.show();
             primaryStage.setMaximized(true);

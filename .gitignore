@@ -1,5 +1,6 @@
 /dist/
 /build/
+/nbproject/private/
 # Base de datos local de la aplicación
 sportactivity.db
 *.db

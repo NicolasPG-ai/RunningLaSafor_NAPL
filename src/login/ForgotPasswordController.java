@@ -157,6 +157,8 @@ public class ForgotPasswordController implements Initializable {
         lblError.setText("");
     }
     
+    //IA: Consulta directa a SQLite para validar datos 
+    //del usuario y actualizar la contraseña.
     private boolean checkNickName() {
         String nick = txtNick.getText().trim();
 
