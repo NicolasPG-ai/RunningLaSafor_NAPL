@@ -62,7 +62,8 @@ public class ResumenMensualController implements Initializable {
         actualizarResumen();
     }
 
-    
+    //IA: Cálculo del resumen mensual agregando 
+    //actividades por mes y año.
     @FXML
     private void actualizarResumen() {
         User usuario = app.getCurrentUser();

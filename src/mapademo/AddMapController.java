@@ -38,6 +38,8 @@ public class AddMapController {
         }
     }
 
+    //IA: Validación de datos y alta de mapas 
+    //personalizados con bounding box.
     @FXML
     private void guardarMapa(ActionEvent event) {
         try {

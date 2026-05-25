@@ -42,7 +42,9 @@ public class ConfiguracionController implements Initializable {
         String idiomaActual = prefs.get(getClaveIdiomaUsuario(), "Español");
         cmbIdioma.setValue(idiomaActual);
     }
-
+    
+    //IA: Gestión de preferencias de idioma mediante 
+    //Preferences por usuario.
     @FXML
     private void handleGuardar(ActionEvent event) {
         String idiomaSeleccionado = cmbIdioma.getValue();

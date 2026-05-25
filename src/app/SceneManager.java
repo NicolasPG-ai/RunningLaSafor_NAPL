@@ -11,6 +11,9 @@ import mapademo.ConfiguracionController;
 import upv.ipc.sportlib.SportActivityApp;
 import upv.ipc.sportlib.User;
 
+
+//IA: Clase auxiliar para centralizar el cambio de escenas 
+//y aplicar idioma/tema de forma común.
 public class SceneManager {
 
     private static Stage primaryStage;

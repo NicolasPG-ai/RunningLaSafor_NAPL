@@ -591,6 +591,8 @@ public class FXMLDocumentController implements Initializable {
         }
     }
     
+    //IA: Generación de la gráfica de elevación 
+    //y sincronización del punto del perfil con el mapa.
     private void dibujarActividad(Activity activity) {
         
         if (activity == null) {
@@ -665,6 +667,8 @@ public class FXMLDocumentController implements Initializable {
         MapProjection projection = new MapProjection(region, imagenMapa.getWidth(), imagenMapa.getHeight());
         proyeccionActual = projection;
         
+        //IA: Cálculo de velocidades por tramo y 
+        //coloreado progresivo del recorrido según velocidad.
         double minSpeed = Double.MAX_VALUE;
         double maxSpeed = Double.MIN_VALUE;
 
@@ -833,7 +837,9 @@ public class FXMLDocumentController implements Initializable {
         alert.showAndWait();
     }
 }
-    
+    //IA: Creación de anotaciones sobre el mapa usando 
+    //coordenadas geográficas y color personalizado. 
+    //En todos los addAnnotation.
     private void addAnnotationPoint(double x, double y) {
         try {
             String color = seleccionarColor("Nueva anotación de punto", Color.DODGERBLUE);
@@ -865,6 +871,9 @@ public class FXMLDocumentController implements Initializable {
         }
     }
     
+    //IA: Utilidades para seleccionar, guardar 
+    //y recuperar colores de anotaciones. En los métodos
+    //de los colores.
     private String seleccionarColor(String titulo, Color colorInicial) {
         Dialog<Color> dialog = new Dialog<>();
         dialog.setTitle(titulo);
