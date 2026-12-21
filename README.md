@@ -30,6 +30,3 @@ RunningLaSafor_NAPL lets users load and inspect running sessions, explore route 
 3. Ensure the **JavaFX SDK** (and any Maven/Gradle dependencies, if applicable) is configured in your project settings.
 4. Run the main application class.
 
-## Screenshots
-
-<!-- Add screenshots of the route map and stats view in a docs/ folder --> <!-- ![Route Visualization](docs/screenshot-map.png) -->
